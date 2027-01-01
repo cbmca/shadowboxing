@@ -1,3 +1,6 @@
+
+
+
 # Good-bye, Leaderboard!
 
 Jane Street's December 2026 puzzle, "Shadowboxing", was the last one with a leaderboard. This is how the leaderboard grew, and a video of how that last puzzle comes apart.
@@ -10,7 +13,7 @@ A fan project, not affiliated with Jane Street. **Contains the solution.**
 
 ## The video
 
-[![Watch the 5-minute explainer](video/title-card.png)](https://cbmca.github.io/portfolio/assets/shadowboxing/explainer.mp4)
+[[![Watch the 5-minute explainer](video/title-card.png)](https://cbmca.github.io/portfolio/assets/shadowboxing/explainer.mp4)](https://github.com/user-attachments/assets/5be277a0-d0c4-4a02-a648-efa1ffe327e0)
 
 ▶ [Watch the explainer](https://cbmca.github.io/portfolio/assets/shadowboxing/explainer.mp4) (5:16). The narration is AI-generated. Puzzle photo: Jane Street.
 
