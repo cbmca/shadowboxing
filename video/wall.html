@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf-8><title>Shadowboxing: past puzzles</title>
+<style>body{margin:0;background:#2b2b30;font-family:system-ui}svg{display:block;width:100vw;height:100vh}</style>
+<svg id=svg viewBox="0 0 1920 1080"></svg>
+<script>
+const D={"wall": ["../solvers/archive/disassembled-rainbow-bagel.png", "../solvers/archive/hooks-5.png", "../solvers/archive/scraggle.png", "../solvers/archive/knight-moves-3.png", "../solvers/archive/block-party-3.png", "../solvers/archive/tri-tri-again-again.png", "../solvers/archive/hooks-6.png", "../solvers/archive/triads.png", "../solvers/archive/expelled.jpg", "../solvers/archive/twenty-four-seven-2-by-2-2.png", "../solvers/archive/hooks-7.png", "../solvers/archive/bracketology-101.png", "../solvers/archive/past-tens.jpg", "../solvers/archive/it-s-symmetric-2.png", "../solvers/archive/knight-moves-4.png", "../solvers/archive/split-division-2.png", "../solvers/archive/hooks-8.png", "../solvers/archive/almost-magic.png", "../solvers/archive/block-party-4.png", "../solvers/archive/andys-morning-stroll.png", "../solvers/archive/new-york-minute.jpg", "../solvers/archive/the-marshy-mess.png", "../solvers/archive/pent-up-frustration-2.png", "../solvers/archive/die-agony.png", "../solvers/archive/lesses-more.png", "../solvers/archive/arc-edge-acreage.png", "../solvers/archive/game-night.png", "../solvers/archive/hooks-9.png", "../solvers/archive/choco-banana.png", "../solvers/archive/getting-from-a-to-b.jpg", "../solvers/archive/knight-moves-5.png", "../solvers/archive/some-f-squares.png", "../solvers/archive/some-off-square.png", "../solvers/archive/hooks-10.png", "../solvers/archive/altered-states-2.png", "../solvers/archive/tree-edge-triage.png", "../solvers/archive/fences-2.png", "../solvers/archive/knight-moves-6.png", "../solvers/archive/beside-the-point.png", "../solvers/archive/games-night.jpg", "../solvers/archive/somewhat-square-sudoku.png", "../solvers/archive/top-score-give-or-take.jpg", "../solvers/archive/hall-of-mirrors-3.png", "../solvers/archive/sum-one-somewhere.png", "../solvers/archive/number-cross-5.png", "../solvers/archive/dogs-playing-poker.png", "../solvers/archive/hooks-11.jpg", "../solvers/archive/shut-the-box.png", "../solvers/archive/timely-journey.jpg", "../solvers/archive/subtiles-2.jpg", "../solvers/archive/the-wright-stuff.png", "../solvers/archive/star-search.png", "../solvers/archive/hex-agony-2.png", "../solvers/archive/knight-moves-2.png", "../solvers/archive/kenken-concatenated.png", "../solvers/archive/well-well-well.png", "../solvers/archive/split-division.png", "../solvers/archive/middlylinks.png", "../solvers/archive/square-run.png", "../solvers/archive/turn-based-strategy-game.jpg", "../solvers/archive/block-party.png", "../solvers/archive/crosswords.png", "../solvers/archive/rather-square-sudoku.png", "../solvers/archive/hooks-3.png", "../solvers/archive/it-s-symmetric.png", "../solvers/archive/where-in-the-world.png", "../solvers/archive/twenty-four-seven.png", "../solvers/archive/hooks-4.png", "../solvers/archive/spiral-region.png", "../solvers/archive/subtiles.png", "../solvers/archive/pent-up-frustration.png", "../solvers/archive/block-party-2.png", "../solvers/archive/fences.png", "../solvers/archive/remote-sudoku.png", "../solvers/archive/can-u-dig-it.jpg", "../solvers/archive/arch-madness.jpg", "../solvers/archive/regional-artwork.jpg", "../solvers/archive/pent-up-frustration-3-knight-moves-7.png", "../solvers/archive/hint-singles.jpg", "../solvers/archive/it-s-a-metric-too.png"], "matches": [{"i": 68, "name": "Spiral Region", "date": "Sep 2018", "colour": "#4f68b0", "page": 1, "ours": "../solvers/original_page1.png"}, {"i": 13, "name": "It\u2019s Symmetric 2", "date": "Jul 2021", "colour": "#1f9e6e", "page": 2, "ours": "../solvers/original_page2.png"}, {"i": 28, "name": "Choco Banana", "date": "Jul 2023", "colour": "#e8a09a", "page": 3, "ours": "../solvers/original_page3.png"}, {"i": 47, "name": "Shut the Box", "date": "Nov 2025", "colour": "#e8590c", "page": 4, "ours": "../solvers/original_page4.png"}]}, NS='http://www.w3.org/2000/svg', END=30;
+function el(p,tag,a,t){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;p.appendChild(e);return e}
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const fade=(t,a,b,d=.4)=>clamp((t-a)/d)*clamp((b-t)/d);
+const text=(g,x,y,size,fill,t,weight=600)=>el(g,'text',{x,y,'text-anchor':'middle','font-size':size,'font-weight':weight,fill},t);
+function card(g,href,x,y,w,h,colour,edge){el(g,'rect',{x,y,width:w,height:h,fill:'#fff',stroke:colour||'none','stroke-width':colour?edge:0});el(g,'image',{href,x:x+4,y:y+4,width:w-8,height:h-8})}
+function pill(g,y,t,size=48,fill='#ffd43b'){const w=t.length*size*.56+90;el(g,'rect',{x:960-w/2,y,width:w,height:size*1.9,rx:14,fill:'#1d1d22','fill-opacity':.95});text(g,960,y+size*1.28,size,fill,t)}
+el(svg,'rect',{width:1920,height:1080,fill:'#2b2b30'});
+
+// the wall: 10 x 8, oldest first
+const wall=el(svg,'g',{});
+const tiles=D.wall.map((href,i)=>{const g=el(wall,'g',{});card(g,href,(i%10)*192+6,Math.floor(i/10)*135+6,180,123);return g});
+const rings=D.matches.map(m=>el(wall,'rect',{x:(m.i%10)*192+4,y:Math.floor(m.i/10)*135+4,width:184,height:127,fill:'none',stroke:m.colour,'stroke-width':9}));
+const count=el(svg,'g',{});pill(count,910,'80 past puzzles',54,'#fff');
+const four=el(svg,'g',{});pill(four,910,'Four of them match',54);
+
+// one match at a time
+const singles=D.matches.map(m=>{const g=el(svg,'g',{});
+  el(g,'rect',{width:1920,height:1080,fill:'#2b2b30','fill-opacity':.93});
+  text(g,500,130,40,'#c9c9d1',`Page ${m.page}, December 2026`,400);text(g,1420,130,40,'#c9c9d1',m.date,600);
+  card(g,m.ours,140,170,720,720,m.colour,14);card(g,D.wall[m.i],1060,170,720,720,m.colour,14);
+  text(g,960,1000,76,'#fff',m.name,700);return g});
+
+// all four in date order
+const row=el(svg,'g',{});
+el(row,'rect',{width:1920,height:1080,fill:'#2b2b30'});
+const ticks=D.matches.map((m,i)=>{const x=75+i*455;
+  card(row,m.ours,x+35,90,335,310,m.colour,10);card(row,D.wall[m.i],x+35,425,335,310,m.colour,10);
+  text(row,x+202,795,38,'#fff',m.name);text(row,x+202,845,34,'#c9c9d1',m.date,400);
+  return text(row,x+202,915,40,'#6ee7a8','✓ one answer')});
+const notes=[[17.6,21,'Oldest to newest. Time marches on.'],[21,25.6,'A solver for each, built with AI and code'],[25.6,27.8,'Rules checked, exploring made faster'],[27.8,END+1,'That leaves page five.']]
+  .map(([a,b,t])=>{const g=el(svg,'g',{});pill(g,955,t,44);return{a,b,g}});
+
+function frame(t){
+  // pull back from a 3 x 2 patch in the top left to the whole wall
+  const k=1+2.33*(1-ease(clamp((t-.3)/2.7)));
+  wall.setAttribute('transform',`scale(${k})`);
+  const dim=clamp((t-3.2)/.5), hit=new Set(D.matches.map(m=>m.i));
+  tiles.forEach((g,i)=>g.setAttribute('opacity',hit.has(i)?1:1-.75*dim));
+  rings.forEach((r,i)=>r.setAttribute('opacity',clamp((t-3.4-i*.25)/.3)));
+  count.setAttribute('opacity',fade(t,1.4,3.3,.3)); four.setAttribute('opacity',fade(t,3.4,5.5,.3));
+  singles.forEach((g,i)=>g.setAttribute('opacity',clamp((t-5.5-i*3)/.35)*(t<(i<3?8.85+i*3:17.9)?1:0)));
+  row.setAttribute('opacity',clamp((t-17.5)/.4));
+  for(const{a,b,g}of notes)g.setAttribute('opacity',t>=a&&t<b?clamp((t-a)/.3):0);
+  ticks.forEach((x,i)=>x.setAttribute('opacity',clamp((t-23-i*.3)/.3)));
+}
+window.DURATION=END; frame(0);
+if(!navigator.webdriver&&!location.hash){let t0=performance.now();const tick=now=>{frame(Math.min(END,(now-t0)/1000));requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  onclick=()=>t0=performance.now()}
+</script>

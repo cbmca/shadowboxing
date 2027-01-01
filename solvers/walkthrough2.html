@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shadowboxing page 2: walkthrough</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px auto; max-width: 1080px; padding: 0 16px; background: #fafaf7; color: #1d1d1b }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start }
+  .side { flex: 1; min-width: 280px }
+  button { font-size: 15px; padding: 6px 14px; margin-right: 6px; cursor: pointer }
+  input[type=range] { width: 100% }
+  #why { font-size: 17px; line-height: 1.5; min-height: 110px }
+  .key span { display: inline-block; width: 14px; height: 14px; border: 1px solid #777; vertical-align: -2px; margin: 0 4px 0 12px }
+  canvas { background: white; border: 1px solid #ccc; max-width: 100%; touch-action: none; cursor: grab }
+</style>
+<h1>Page 2, step by step</h1>
+<div class="row">
+  <svg id="grid" width="640" height="640" viewBox="0 0 640 640"></svg>
+  <div class="side">
+    <p><button id="prev">← Back</button><button id="next">Next →</button><button id="play">Play</button></p>
+    <input id="slider" type="range" min="0" value="0">
+    <h2 id="title"></h2>
+    <p id="why"></p>
+    <p id="count"></p>
+    <p class="key"><span style="background:#f4a261"></span>shaded<span style="background:#57534e"></span>empty<span style="background:#fff"></span>undecided<span style="border:3px solid #c92a2a"></span>changed now<span style="border:3px solid #1c7ed6"></span>clue used</p>
+    <p>Arrow keys also step.</p>
+  </div>
+</div>
+<h2>The 180° turn</h2>
+<p>Drag the slider. The blue outline is a copy of the shape; at 180° it lands exactly on itself.</p>
+<p><input id="turn" type="range" min="0" max="180" value="0" style="max-width:640px"></p>
+<svg id="spin" width="640" height="640"></svg>
+<script>
+const D = {"n": 13, "numbers": [[0, 2, 30], [0, 5, 21], [1, 1, 3], [2, 1, 1], [2, 7, 75], [2, 10, 84], [3, 2, 6], [3, 11, 2], [4, 8, 2], [5, 3, 10], [5, 10, 24], [6, 3, 12], [6, 6, 4], [6, 9, 4], [7, 2, 2], [7, 9, 5], [8, 4, 12], [9, 1, 45], [9, 10, 7], [10, 2, 7], [10, 5, 16], [10, 11, 2], [11, 11, 4], [12, 7, 72], [12, 10, 9]], "steps": [{"kind": "Start", "why": "The untouched grid. Shade one connected shape. Each number is shaded, and equals the product of how many shaded cells it sees up, down, left and right (directions that see none are skipped).", "clue": null, "new": []}, {"kind": "Rule", "why": "Numbered cells are part of the shape, so shade them.", "clue": null, "new": [[0, 2, 1], [0, 5, 1], [1, 1, 1], [2, 1, 1], [2, 7, 1], [2, 10, 1], [3, 2, 1], [3, 11, 1], [4, 8, 1], [5, 3, 1], [5, 10, 1], [6, 3, 1], [6, 6, 1], [6, 9, 1], [7, 2, 1], [7, 9, 1], [8, 4, 1], [9, 1, 1], [9, 10, 1], [10, 2, 1], [10, 5, 1], [10, 11, 1], [11, 11, 1], [12, 7, 1], [12, 10, 1]]}, {"kind": "Number", "why": "The 30 at row 1, column 3: 8 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [0, 2], "new": [[1, 2, 1], [2, 2, 1], [0, 3, 1], [0, 4, 1]]}, {"kind": "Number", "why": "The 21 at row 1, column 6: 4 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [0, 5], "new": [[0, 1, 0]]}, {"kind": "Number", "why": "The 1 at row 3, column 2: 4 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [2, 1], "new": [[2, 3, 0]]}, {"kind": "Number", "why": "The 75 at row 3, column 8: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [2, 7], "new": [[3, 7, 1], [4, 7, 1], [5, 7, 1], [6, 7, 1], [7, 7, 1], [8, 7, 0], [2, 6, 1], [2, 5, 1], [2, 4, 1], [2, 8, 1], [2, 9, 1], [2, 11, 1], [2, 12, 1]]}, {"kind": "Number", "why": "The 84 at row 3, column 11: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [2, 10], "new": [[3, 10, 1], [4, 10, 1], [6, 10, 1], [7, 10, 1], [8, 10, 1], [10, 10, 0]]}, {"kind": "Number", "why": "The 24 at row 6, column 11: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [5, 10], "new": [[1, 10, 0], [5, 11, 1], [5, 12, 1]]}, {"kind": "Number", "why": "The 5 at row 8, column 10: 5 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [7, 9], "new": [[7, 11, 0]]}, {"kind": "Number", "why": "The 45 at row 10, column 2: 8 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [9, 1], "new": [[8, 1, 1], [7, 1, 1], [6, 1, 1], [9, 2, 1], [9, 3, 1], [9, 4, 1]]}, {"kind": "Number", "why": "The 7 at row 11, column 3: 4 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [10, 2], "new": [[8, 2, 0], [10, 3, 1], [10, 4, 1], [10, 6, 1], [10, 7, 1], [10, 8, 1], [10, 9, 1]]}, {"kind": "Number", "why": "The 16 at row 11, column 6: 4 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [10, 5], "new": [[10, 1, 1], [10, 0, 0]]}, {"kind": "Number", "why": "The 4 at row 12, column 12: 8 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [11, 11], "new": [[11, 10, 1], [11, 9, 1]]}, {"kind": "Number", "why": "The 72 at row 13, column 8: only one way is left: 3 up, 6 left, 4 right.", "clue": [12, 7], "new": [[11, 7, 1], [9, 7, 1], [12, 6, 1], [12, 5, 1], [12, 4, 1], [12, 3, 1], [12, 2, 1], [12, 1, 1], [12, 0, 0], [12, 8, 1], [12, 9, 1], [12, 11, 1], [12, 12, 0]]}, {"kind": "Number", "why": "The 30 at row 1, column 3: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [0, 2], "new": [[0, 6, 1], [0, 7, 1], [0, 8, 1]]}, {"kind": "Number", "why": "The 21 at row 1, column 6: only one way is left: 3 left, 7 right.", "clue": [0, 5], "new": [[1, 5, 0], [0, 9, 1], [0, 10, 1], [0, 11, 1], [0, 12, 1]]}, {"kind": "Number", "why": "The 75 at row 3, column 8: only one way is left: 5 down, 3 left, 5 right.", "clue": [2, 7], "new": [[1, 7, 0]]}, {"kind": "Number", "why": "The 2 at row 4, column 12: 4 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [3, 11], "new": [[1, 11, 0]]}, {"kind": "Number", "why": "The 12 at row 9, column 5: 10 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [8, 4], "new": [[7, 4, 1], [6, 4, 1], [5, 4, 1]]}, {"kind": "Number", "why": "The 45 at row 10, column 2: 4 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [9, 1], "new": [[5, 1, 1], [4, 1, 1], [3, 1, 0]]}, {"kind": "Number", "why": "The 7 at row 11, column 3: only one way is left: 1 up, 1 left, 7 right.", "clue": [10, 2], "new": [[11, 2, 0]]}, {"kind": "Number", "why": "The 16 at row 11, column 6: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [10, 5], "new": [[11, 5, 0]]}, {"kind": "Number", "why": "The 30 at row 1, column 3: only one way is left: 3 down, 10 right.", "clue": [0, 2], "new": [[4, 2, 0]]}, {"kind": "Number", "why": "The 3 at row 2, column 2: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [1, 1], "new": [[1, 3, 1], [1, 4, 1]]}, {"kind": "Number", "why": "The 6 at row 4, column 3: only one way is left: 3 up, 2 right.", "clue": [3, 2], "new": [[3, 3, 1], [3, 4, 1], [3, 5, 0]]}, {"kind": "Number", "why": "The 4 at row 7, column 7: 9 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [6, 6], "new": [[6, 5, 0]]}, {"kind": "Number", "why": "The 4 at row 7, column 10: 5 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [6, 9], "new": [[6, 8, 0]]}, {"kind": "Number", "why": "The 12 at row 9, column 5: 6 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [8, 4], "new": [[4, 4, 0]]}, {"kind": "Number", "why": "The 12 at row 7, column 4: 3 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [6, 3], "new": [[7, 3, 1], [8, 3, 1]]}, {"kind": "Number", "why": "The 2 at row 8, column 3: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [7, 2], "new": [[7, 0, 0], [7, 5, 0]]}, {"kind": "Number", "why": "The 5 at row 8, column 10: 3 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [7, 9], "new": [[7, 8, 0]]}, {"kind": "Number", "why": "The 10 at row 6, column 4: 3 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [5, 3], "new": [[11, 3, 0]]}, {"kind": "What if", "why": "Suppose row 2, column 10 were shaded: following the rules leads to a contradiction. So it is empty.", "clue": [1, 9], "new": [[1, 9, 0]]}, {"kind": "What if", "why": "Suppose row 4, column 9 were shaded: following the rules leads to a contradiction. So it is empty.", "clue": [3, 8], "new": [[3, 8, 0]]}, {"kind": "What if", "why": "Suppose row 4, column 10 were empty: following the rules leads to a contradiction. So it is shaded.", "clue": [3, 9], "new": [[3, 9, 1]]}, {"kind": "Number", "why": "The 2 at row 4, column 12: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [3, 11], "new": [[4, 11, 0]]}, {"kind": "What if", "why": "Suppose row 5, column 7 were shaded: following the rules leads to a contradiction. So it is empty.", "clue": [4, 6], "new": [[4, 6, 0]]}, {"kind": "Number", "why": "The 2 at row 5, column 9: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [4, 8], "new": [[4, 9, 1]]}, {"kind": "Number", "why": "The 4 at row 7, column 7: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [6, 6], "new": [[7, 6, 1], [8, 6, 1], [9, 6, 1], [11, 6, 0]]}, {"kind": "What if", "why": "Suppose row 6, column 3 were shaded: following the rules leads to a contradiction. So it is empty.", "clue": [5, 2], "new": [[5, 2, 0]]}, {"kind": "What if", "why": "Suppose row 6, column 9 were shaded: following the rules leads to a contradiction. So it is empty.", "clue": [5, 8], "new": [[5, 8, 0]]}, {"kind": "What if", "why": "Suppose row 6, column 10 were empty: following the rules leads to a contradiction. So it is shaded.", "clue": [5, 9], "new": [[5, 9, 1]]}, {"kind": "Number", "why": "The 4 at row 7, column 10: only one way is left: 4 up, 1 down, 1 right.", "clue": [6, 9], "new": [[8, 9, 0], [6, 11, 0]]}, {"kind": "What if", "why": "Suppose row 10, column 6 were shaded: following the rules leads to a contradiction. So it is empty.", "clue": [9, 5], "new": [[9, 5, 0]]}, {"kind": "Number", "why": "The 45 at row 10, column 2: 2 combinations of sight lengths still fit, and they all agree on these cells.", "clue": [9, 1], "new": [[11, 1, 1]]}, {"kind": "New rule", "why": "The numbers alone can go no further: 35 cells are still open. The shape must also be symmetric. The solver tried every rotation and mirror; only a 180\u00b0 turn about this centre works.", "clue": null, "new": []}, {"kind": "Symmetry", "why": "Symmetry: every cell matches its partner after a 180\u00b0 turn (cells with no partner are empty).", "clue": null, "new": [[11, 12, 1], [10, 12, 1], [9, 11, 1], [8, 5, 1], [3, 12, 1], [5, 6, 1], [4, 3, 1], [4, 12, 1], [6, 12, 1], [1, 6, 1], [3, 6, 1], [11, 8, 0], [7, 12, 1], [8, 12, 1], [9, 12, 0], [1, 8, 0], [8, 11, 0], [9, 9, 1], [9, 8, 0], [5, 5, 0], [11, 4, 0], [6, 2, 0], [1, 12, 1], [0, 0, 0], [1, 0, 0], [2, 0, 0], [3, 0, 0], [4, 0, 0], [5, 0, 0], [6, 0, 0], [8, 0, 0], [9, 0, 0], [11, 0, 0]]}, {"kind": "Solver", "why": "The last 2 cells need longer chains of reasoning; taken from the solver's answer.", "clue": null, "new": [[4, 5, 0], [8, 8, 0]]}], "centre": [6.5, 7.0], "shaded": [[0, 2], [0, 3], [0, 4], [0, 5], [0, 6], [0, 7], [0, 8], [0, 9], [0, 10], [0, 11], [0, 12], [1, 1], [1, 2], [1, 3], [1, 4], [1, 6], [1, 12], [2, 1], [2, 2], [2, 4], [2, 5], [2, 6], [2, 7], [2, 8], [2, 9], [2, 10], [2, 11], [2, 12], [3, 2], [3, 3], [3, 4], [3, 6], [3, 7], [3, 9], [3, 10], [3, 11], [3, 12], [4, 1], [4, 3], [4, 7], [4, 8], [4, 9], [4, 10], [4, 12], [5, 1], [5, 3], [5, 4], [5, 6], [5, 7], [5, 9], [5, 10], [5, 11], [5, 12], [6, 1], [6, 3], [6, 4], [6, 6], [6, 7], [6, 9], [6, 10], [6, 12], [7, 1], [7, 2], [7, 3], [7, 4], [7, 6], [7, 7], [7, 9], [7, 10], [7, 12], [8, 1], [8, 3], [8, 4], [8, 5], [8, 6], [8, 10], [8, 12], [9, 1], [9, 2], [9, 3], [9, 4], [9, 6], [9, 7], [9, 9], [9, 10], [9, 11], [10, 1], [10, 2], [10, 3], [10, 4], [10, 5], [10, 6], [10, 7], [10, 8], [10, 9], [10, 11], [10, 12], [11, 1], [11, 7], [11, 9], [11, 10], [11, 11], [11, 12], [12, 1], [12, 2], [12, 3], [12, 4], [12, 5], [12, 6], [12, 7], [12, 8], [12, 9], [12, 10], [12, 11]]};
+const S = 40, key = (r, c) => r + ',' + c;
+const numbers = new Map(D.numbers.map(([r, c, v]) => [key(r, c), v]));
+const svg = document.getElementById('grid'), slider = document.getElementById('slider');
+svg.setAttribute('viewBox', `0 0 ${D.n * S} ${D.n * S}`);
+slider.max = D.steps.length - 1;
+let step = 0, timer = null;
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+function cells(parent, state) {
+  for (let r = 0; r < D.n; r++) for (let c = 0; c < D.n; c++) {
+    const k = key(r, c), v = state.get(k), x = c * S, y = r * S;
+    el(parent, 'rect', { x, y, width: S, height: S, fill: v === 1 ? '#f4a261' : v === 0 ? '#57534e' : '#fff', stroke: '#999' });
+    if (numbers.has(k)) el(parent, 'text', { x: x + S / 2, y: y + S / 2 + 7, 'text-anchor': 'middle', 'font-size': 19 }, numbers.get(k));
+  }
+}
+function drawGrid() {
+  const state = new Map();
+  for (let i = 0; i <= step; i++) for (const [r, c, v] of D.steps[i].new) state.set(key(r, c), v);
+  const now = D.steps[step];
+  svg.replaceChildren();
+  cells(svg, state);
+  const outline = (r, c, color) => el(svg, 'rect', { x: c * S + 2, y: r * S + 2, width: S - 4, height: S - 4, fill: 'none', stroke: color, 'stroke-width': 3 });
+  if (step) for (const [r, c] of now.new) outline(r, c, '#c92a2a');
+  if (now.clue) outline(now.clue[0], now.clue[1], '#1c7ed6');
+  if (now.kind === 'New rule' || now.kind === 'Symmetry') el(svg, 'circle', { cx: D.centre[1] * S, cy: D.centre[0] * S, r: 6, fill: '#1c7ed6' });
+  document.getElementById('title').textContent = `Step ${step} of ${D.steps.length - 1}: ${now.kind}`;
+  document.getElementById('why').textContent = now.why;
+  const shaded = [...state.values()].filter(v => v === 1).length;
+  document.getElementById('count').textContent = `${shaded} shaded, ${state.size - shaded} empty, ${D.n * D.n - state.size} undecided`;
+  slider.value = step;
+}
+const go = i => { step = Math.max(0, Math.min(D.steps.length - 1, i)); drawGrid(); };
+document.getElementById('prev').onclick = () => go(step - 1);
+document.getElementById('next').onclick = () => go(step + 1);
+slider.oninput = () => go(+slider.value);
+document.getElementById('play').onclick = e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = 'Play'; return; }
+  e.target.textContent = 'Pause';
+  timer = setInterval(() => step < D.steps.length - 1 ? go(step + 1) : e.target.click(), 700);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.type === 'range') return;
+  if (e.key === 'ArrowRight') go(step + 1);
+  if (e.key === 'ArrowLeft') go(step - 1);
+});
+const spin = document.getElementById('spin'), turn = document.getElementById('turn');
+{ // room for the corners: the farthest corner sweeps a circle about the turning point
+  const cx = D.centre[1] * S, cy = D.centre[0] * S, w = D.n * S;
+  const reach = Math.hypot(Math.max(cx, w - cx), Math.max(cy, w - cy)) + 8;
+  spin.setAttribute('viewBox', `${cx - reach} ${cy - reach} ${2 * reach} ${2 * reach}`);
+}
+const final = new Map();
+for (let r = 0; r < D.n; r++) for (let c = 0; c < D.n; c++) final.set(key(r, c), 0);
+for (const [r, c] of D.shaded) final.set(key(r, c), 1);
+cells(spin, final);
+const ghost = el(spin, 'g', {});
+for (const [r, c] of D.shaded) el(ghost, 'rect', { x: c * S + 5, y: r * S + 5, width: S - 10, height: S - 10, fill: 'none', stroke: '#1c7ed6', 'stroke-width': 3 });
+turn.oninput = () => ghost.setAttribute('transform', `rotate(${turn.value} ${D.centre[1] * S} ${D.centre[0] * S})`);
+el(spin, 'circle', { cx: D.centre[1] * S, cy: D.centre[0] * S, r: 6, fill: '#1c7ed6' });
+go(0);
+</script>

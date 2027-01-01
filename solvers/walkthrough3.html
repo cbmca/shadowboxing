@@ -1,0 +1,80 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shadowboxing page 3: walkthrough</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px auto; max-width: 1080px; padding: 0 16px; background: #fafaf7; color: #1d1d1b }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start }
+  .side { flex: 1; min-width: 280px }
+  button { font-size: 15px; padding: 6px 14px; margin-right: 6px; cursor: pointer }
+  input[type=range] { width: 100% }
+  #why { font-size: 17px; line-height: 1.5; min-height: 110px }
+  .key span { display: inline-block; width: 14px; height: 14px; border: 1px solid #777; vertical-align: -2px; margin: 0 4px 0 12px }
+  canvas { background: white; border: 1px solid #ccc; max-width: 100%; touch-action: none; cursor: grab }
+</style>
+<h1>Page 3, step by step</h1>
+<div class="row">
+  <svg id="grid" width="640" height="640" viewBox="0 0 640 640"></svg>
+  <div class="side">
+    <p><button id="prev">← Back</button><button id="next">Next →</button><button id="play">Play</button></p>
+    <input id="slider" type="range" min="0" value="0">
+    <h2 id="title"></h2>
+    <p id="why"></p>
+    <p id="count"></p>
+    <p class="key"><span style="background:#f4a261"></span>shaded<span style="background:#dbe4ea"></span>unshaded<span style="background:#fff"></span>undecided<span style="border:3px solid #c92a2a"></span>changed now<span style="border:3px solid #1c7ed6"></span>clue used</p>
+    <p>Arrow keys also step.</p>
+  </div>
+</div>
+<script>
+const D = {"n": 12, "numbers": [[0, 1, 8], [0, 3, 8], [0, 6, 1], [0, 8, 16], [1, 2, 4], [1, 5, 4], [1, 7, 3], [2, 1, 4], [2, 3, 11], [2, 11, 7], [3, 0, 4], [3, 10, 16], [4, 4, 20], [5, 9, 6], [5, 11, 7], [6, 0, 9], [6, 2, 20], [7, 7, 8], [8, 1, 1], [8, 11, 8], [9, 0, 3], [9, 8, 4], [9, 10, 3], [10, 4, 8], [10, 6, 9], [10, 9, 1], [11, 3, 7], [11, 5, 7], [11, 8, 3], [11, 10, 8]], "steps": [{"kind": "Start", "why": "The untouched grid. Shade cells so that every connected shaded group is a rectangle, every connected unshaded group is not a rectangle, and each number is the size of its own group (either colour).", "clue": null, "new": []}, {"kind": "Rule", "why": "A group of 1 is a single square, which is a rectangle. So every 1 is shaded.", "clue": null, "new": [[0, 6, 1], [8, 1, 1], [10, 9, 1]]}, {"kind": "Number", "why": "The 1 at row 11, column 10 has its full group of 1 shaded cells, so close it off with the other colour.", "clue": [10, 9], "new": [[9, 9, 0], [10, 8, 0], [10, 10, 0], [11, 9, 0]]}, {"kind": "Number", "why": "The 1 at row 9, column 2 has its full group of 1 shaded cells, so close it off with the other colour.", "clue": [8, 1], "new": [[7, 1, 0], [8, 0, 0], [8, 2, 0], [9, 1, 0]]}, {"kind": "Number", "why": "The 1 at row 1, column 7 has its full group of 1 shaded cells, so close it off with the other colour.", "clue": [0, 6], "new": [[0, 5, 0], [0, 7, 0], [1, 6, 0]]}, {"kind": "What if", "why": "Suppose row 10, column 9 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [9, 8], "new": [[9, 8, 1]]}, {"kind": "What if", "why": "Suppose row 9, column 9 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [8, 8], "new": [[8, 8, 1]]}, {"kind": "2\u00d72", "why": "A 2\u00d72 can never hold exactly three shaded cells (that would be a bent shaded group), so this one is unshaded.", "clue": null, "new": [[8, 9, 0]]}, {"kind": "What if", "why": "Suppose row 8, column 8 were shaded: following the rules leads to a contradiction. So it is unshaded.", "clue": [7, 7], "new": [[7, 7, 0]]}, {"kind": "What if", "why": "Suppose row 10, column 11 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [9, 10], "new": [[9, 10, 1]]}, {"kind": "What if", "why": "Suppose row 8, column 10 were shaded: following the rules leads to a contradiction. So it is unshaded.", "clue": [7, 9], "new": [[7, 9, 0]]}, {"kind": "What if", "why": "Suppose row 9, column 11 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [8, 10], "new": [[8, 10, 1]]}, {"kind": "Number", "why": "Adding row 9, column 12 to the 3's group would make it too big or join a different number, so it takes the other colour.", "clue": [9, 10], "new": [[8, 11, 0]]}, {"kind": "2\u00d72", "why": "A 2\u00d72 can never hold exactly three shaded cells (that would be a bent shaded group), so this one is unshaded.", "clue": null, "new": [[9, 11, 0]]}, {"kind": "Number", "why": "The 3 at row 10, column 11 has 2 of 3 cells and only one way to grow.", "clue": [9, 10], "new": [[7, 10, 1]]}, {"kind": "Number", "why": "The 3 at row 10, column 11 has its full group of 3 shaded cells, so close it off with the other colour.", "clue": [9, 10], "new": [[6, 10, 0], [7, 11, 0]]}, {"kind": "What if", "why": "Suppose row 8, column 9 were shaded: following the rules leads to a contradiction. So it is unshaded.", "clue": [7, 8], "new": [[7, 8, 0]]}, {"kind": "What if", "why": "Suppose row 9, column 8 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [8, 7], "new": [[8, 7, 1]]}, {"kind": "2\u00d72", "why": "Shaded groups are rectangles: three shaded cells in a 2\u00d72 force the fourth.", "clue": null, "new": [[9, 7, 1]]}, {"kind": "Number", "why": "The 4 at row 10, column 9 has its full group of 4 shaded cells, so close it off with the other colour.", "clue": [9, 8], "new": [[8, 6, 0], [9, 6, 0], [10, 7, 0]]}, {"kind": "What if", "why": "Suppose row 8, column 7 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [7, 6], "new": [[7, 6, 1]]}, {"kind": "What if", "why": "Suppose row 11, column 12 were shaded: following the rules leads to a contradiction. So it is unshaded.", "clue": [10, 11], "new": [[10, 11, 0]]}, {"kind": "What if", "why": "Suppose row 7, column 12 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [6, 11], "new": [[6, 11, 1]]}, {"kind": "Number", "why": "The 8 at row 9, column 12 needs 8 cells and only 8 are reachable, so take them all.", "clue": [8, 11], "new": [[11, 10, 0], [11, 11, 0]]}, {"kind": "Number", "why": "The 8 at row 9, column 12 has its full group of 8 unshaded cells, so close it off with the other colour.", "clue": [8, 11], "new": [[11, 8, 1]]}, {"kind": "Number", "why": "The 3 at row 12, column 9 needs 3 cells and only 3 are reachable, so take them all.", "clue": [11, 8], "new": [[11, 7, 1], [11, 6, 1]]}, {"kind": "Number", "why": "The 3 at row 12, column 9 has its full group of 3 shaded cells, so close it off with the other colour.", "clue": [11, 8], "new": [[10, 6, 0], [11, 5, 0]]}, {"kind": "Number", "why": "Adding row 11, column 6 to the 9's group would make it too big or join a different number, so it takes the other colour.", "clue": [10, 6], "new": [[10, 5, 1]]}, {"kind": "Number", "why": "The 7 at row 12, column 6 has 1 of 7 cells and only one way to grow.", "clue": [11, 5], "new": [[11, 4, 0]]}, {"kind": "Number", "why": "Adding row 11, column 5 to the 7's group would make it too big or join a different number, so it takes the other colour.", "clue": [11, 5], "new": [[10, 4, 1]]}, {"kind": "Number", "why": "The 7 at row 12, column 6 has 2 of 7 cells and only one way to grow.", "clue": [11, 5], "new": [[11, 3, 0]]}, {"kind": "What if", "why": "Suppose row 6, column 10 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [5, 9], "new": [[5, 9, 1]]}, {"kind": "What if", "why": "Suppose row 9, column 6 were shaded: following the rules leads to a contradiction. So it is unshaded.", "clue": [8, 5], "new": [[8, 5, 0]]}, {"kind": "What if", "why": "Suppose row 10, column 5 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [9, 4], "new": [[9, 4, 1]]}, {"kind": "2\u00d72", "why": "Shaded groups are rectangles: three shaded cells in a 2\u00d72 force the fourth.", "clue": null, "new": [[9, 5, 1]]}, {"kind": "2\u00d72", "why": "A 2\u00d72 can never hold exactly three shaded cells (that would be a bent shaded group), so this one is unshaded.", "clue": null, "new": [[8, 4, 0]]}, {"kind": "What if", "why": "Suppose row 8, column 3 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [7, 2], "new": [[7, 2, 1]]}, {"kind": "What if", "why": "Suppose row 8, column 1 were shaded: following the rules leads to a contradiction. So it is unshaded.", "clue": [7, 0], "new": [[7, 0, 0]]}, {"kind": "What if", "why": "Suppose row 8, column 4 were unshaded: following the rules leads to a contradiction. So it is shaded.", "clue": [7, 3], "new": [[7, 3, 1]]}, {"kind": "2\u00d72", "why": "A 2\u00d72 can never hold exactly three shaded cells (that would be a bent shaded group), so this one is unshaded.", "clue": null, "new": [[8, 3, 0]]}, {"kind": "Number", "why": "The 9 at row 11, column 7 has its full group of 9 unshaded cells, so close it off with the other colour.", "clue": [10, 6], "new": [[7, 4, 1], [7, 5, 1], [9, 2, 1], [9, 3, 1]]}, {"kind": "2\u00d72", "why": "Shaded groups are rectangles: three shaded cells in a 2\u00d72 force the fourth.", "clue": null, "new": [[10, 3, 1]]}, {"kind": "Number", "why": "The 8 at row 11, column 5 has 7 of 8 cells and only one way to grow.", "clue": [10, 4], "new": [[10, 2, 1]]}, {"kind": "Number", "why": "The 8 at row 11, column 5 has its full group of 8 shaded cells, so close it off with the other colour.", "clue": [10, 4], "new": [[10, 1, 0], [11, 2, 0]]}, {"kind": "Number", "why": "The 7 at row 12, column 4 has 4 of 7 cells and only one way to grow.", "clue": [11, 3], "new": [[11, 1, 0]]}, {"kind": "Number", "why": "The 7 at row 12, column 4 has its full group of 7 unshaded cells, so close it off with the other colour.", "clue": [11, 3], "new": [[9, 0, 1], [10, 0, 1], [11, 0, 1]]}, {"kind": "Solver", "why": "The last 77 cells need longer chains of reasoning; taken from the solver's answer.", "clue": null, "new": [[0, 0, 0], [0, 1, 0], [0, 2, 0], [0, 3, 0], [0, 4, 0], [0, 8, 0], [0, 9, 0], [0, 10, 0], [0, 11, 1], [1, 0, 0], [1, 1, 0], [1, 2, 1], [1, 3, 1], [1, 4, 1], [1, 5, 1], [1, 7, 1], [1, 8, 0], [1, 9, 0], [1, 10, 0], [1, 11, 1], [2, 0, 1], [2, 1, 1], [2, 2, 0], [2, 3, 0], [2, 4, 0], [2, 5, 0], [2, 6, 0], [2, 7, 1], [2, 8, 0], [2, 9, 0], [2, 10, 0], [2, 11, 1], [3, 0, 1], [3, 1, 1], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 1], [3, 8, 0], [3, 9, 0], [3, 10, 0], [3, 11, 1], [4, 0, 0], [4, 1, 0], [4, 2, 1], [4, 3, 1], [4, 4, 1], [4, 5, 1], [4, 6, 1], [4, 7, 0], [4, 8, 1], [4, 9, 1], [4, 10, 0], [4, 11, 1], [5, 0, 0], [5, 1, 0], [5, 2, 1], [5, 3, 1], [5, 4, 1], [5, 5, 1], [5, 6, 1], [5, 7, 0], [5, 8, 1], [5, 10, 0], [5, 11, 1], [6, 0, 0], [6, 1, 0], [6, 2, 1], [6, 3, 1], [6, 4, 1], [6, 5, 1], [6, 6, 1], [6, 7, 0], [6, 8, 1], [6, 9, 1]]}], "centre": [6, 6], "shaded": [[0, 6], [0, 11], [1, 2], [1, 3], [1, 4], [1, 5], [1, 7], [1, 11], [2, 0], [2, 1], [2, 7], [2, 11], [3, 0], [3, 1], [3, 7], [3, 11], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [4, 8], [4, 9], [4, 11], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 8], [5, 9], [5, 11], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [6, 8], [6, 9], [6, 11], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6], [7, 10], [8, 1], [8, 7], [8, 8], [8, 10], [9, 0], [9, 2], [9, 3], [9, 4], [9, 5], [9, 7], [9, 8], [9, 10], [10, 0], [10, 2], [10, 3], [10, 4], [10, 5], [10, 9], [11, 0], [11, 6], [11, 7], [11, 8]]};
+const S = 40, key = (r, c) => r + ',' + c;
+const numbers = new Map(D.numbers.map(([r, c, v]) => [key(r, c), v]));
+const svg = document.getElementById('grid'), slider = document.getElementById('slider');
+svg.setAttribute('viewBox', `0 0 ${D.n * S} ${D.n * S}`);
+slider.max = D.steps.length - 1;
+let step = 0, timer = null;
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+function cells(parent, state) {
+  for (let r = 0; r < D.n; r++) for (let c = 0; c < D.n; c++) {
+    const k = key(r, c), v = state.get(k), x = c * S, y = r * S;
+    el(parent, 'rect', { x, y, width: S, height: S, fill: v === 1 ? '#f4a261' : v === 0 ? '#dbe4ea' : '#fff', stroke: '#999' });
+    if (numbers.has(k)) el(parent, 'text', { x: x + S / 2, y: y + S / 2 + 7, 'text-anchor': 'middle', 'font-size': 19 }, numbers.get(k));
+  }
+}
+function drawGrid() {
+  const state = new Map();
+  for (let i = 0; i <= step; i++) for (const [r, c, v] of D.steps[i].new) state.set(key(r, c), v);
+  const now = D.steps[step];
+  svg.replaceChildren();
+  cells(svg, state);
+  const outline = (r, c, color) => el(svg, 'rect', { x: c * S + 2, y: r * S + 2, width: S - 4, height: S - 4, fill: 'none', stroke: color, 'stroke-width': 3 });
+  if (step) for (const [r, c] of now.new) outline(r, c, '#c92a2a');
+  if (now.clue) outline(now.clue[0], now.clue[1], '#1c7ed6');
+  if (false) el(svg, 'circle', { cx: D.centre[1] * S, cy: D.centre[0] * S, r: 6, fill: '#1c7ed6' });
+  document.getElementById('title').textContent = `Step ${step} of ${D.steps.length - 1}: ${now.kind}`;
+  document.getElementById('why').textContent = now.why;
+  const shaded = [...state.values()].filter(v => v === 1).length;
+  document.getElementById('count').textContent = `${shaded} shaded, ${state.size - shaded} unshaded, ${D.n * D.n - state.size} undecided`;
+  slider.value = step;
+}
+const go = i => { step = Math.max(0, Math.min(D.steps.length - 1, i)); drawGrid(); };
+document.getElementById('prev').onclick = () => go(step - 1);
+document.getElementById('next').onclick = () => go(step + 1);
+slider.oninput = () => go(+slider.value);
+document.getElementById('play').onclick = e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = 'Play'; return; }
+  e.target.textContent = 'Pause';
+  timer = setInterval(() => step < D.steps.length - 1 ? go(step + 1) : e.target.click(), 700);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.type === 'range') return;
+  if (e.key === 'ArrowRight') go(step + 1);
+  if (e.key === 'ArrowLeft') go(step - 1);
+});
+go(0);
+</script>

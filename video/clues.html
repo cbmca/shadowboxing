@@ -1,0 +1,54 @@
+<!doctype html><meta charset=utf-8><title>Shadowboxing: hidden clues</title>
+<style>body{margin:0;background:#111;font-family:system-ui}svg{display:block;width:100vw;height:100vh}</style>
+<svg id=svg viewBox="0 0 1920 1080"></svg>
+<script>
+const NS='http://www.w3.org/2000/svg', END=34;
+function el(p,tag,a,t){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(t!==undefined)e.textContent=t;p.appendChild(e);return e}
+const clamp=x=>Math.max(0,Math.min(1,x)), ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const text=(g,x,y,size,fill,t,weight=600)=>el(g,'text',{x,y,'text-anchor':'middle','font-size':size,'font-weight':weight,fill},t);
+
+// photo and its marker strokes, both in the photo's own 1884x1061 pixels
+el(svg,'rect',{width:1920,height:1080,fill:'#111'});
+const cam=el(svg,'g',{}), pic=el(cam,'g',{transform:'scale(1.0191)'});
+el(pic,'image',{href:'puzzle-photo.jpg',width:1884,height:1061});
+// [x1,y1,x2,y2, time it is drawn]
+const marks=[[225,253,411,219,21],[399,281,443,269,23.6],[1505,288,1586,313,28.6],[1436,237,1531,272,31]].map(([x1,y1,x2,y2,at])=>{
+  const n=Math.hypot(x2-x1,y2-y1);
+  return {at,n,line:el(pic,'line',{x1,y1,x2,y2,stroke:'#1d1d22','stroke-width':5,'stroke-linecap':'round','stroke-dasharray':n})}});
+
+const credit=el(svg,'g',{});
+el(credit,'rect',{x:1500,y:1036,width:420,height:44,fill:'#000','fill-opacity':.65});
+text(credit,1710,1066,24,'#fff','Puzzle and photo: Jane Street',400);
+
+// concept label
+const tag=el(svg,'g',{});
+el(tag,'rect',{x:40,y:40,width:330,height:72,rx:10,fill:'#ff9a3c'});
+text(tag,205,89,38,'#1d1d22','Flavour text',700);
+
+// bottom card
+const box=(w,h,y)=>{const g=el(svg,'g',{});el(g,'rect',{x:960-w/2,y,width:w,height:h,rx:16,fill:'#1d1d22','fill-opacity':.95});return g};
+const title=box(1100,220,760);
+const word=el(title,'text',{x:960,y:915,'text-anchor':'middle','font-size':140,'font-weight':700,fill:'#fff'});
+const shadow=el(word,'tspan',{},'Shadow'), boxing=el(word,'tspan',{},'box'); el(word,'tspan',{},'ing');
+const note=box(900,130,860), say=text(note,960,947,62,'#ffd43b','');
+
+// [time, centre x, centre y, zoom] in screen pixels
+const VIEWS=[[0,960,540,1],[5,960,540,1.04],[14.6,960,540,1.04],[16.2,343,275,3],[25.8,343,275,3],[27.4,1571,277,3],[32.3,1571,277,3],[33.8,960,540,1]];
+const fade=(t,a,b,d=.4)=>clamp((t-a)/d)*clamp((b-t)/d);
+const LABELS=[[21.4,23.4,'Order matters?'],[23.8,25.8,'Something to crop?'],[31.4,33.8,'Old ideas. How old?']];
+function frame(t){
+  let i=VIEWS.findIndex(v=>v[0]>t); if(i<0)i=VIEWS.length;
+  const a=VIEWS[i-1], b=VIEWS[i]||a, m=ease(clamp((t-a[0])/(b[0]-a[0]||1))), [x,y,k]=[1,2,3].map(j=>a[j]+(b[j]-a[j])*m);
+  const cx=Math.max(960/k,Math.min(1920-960/k,x)), cy=Math.max(540/k,Math.min(1080-540/k,y));
+  cam.setAttribute('transform',`translate(960,540) scale(${k}) translate(${-cx},${-cy})`);
+  for(const s of marks){const p=ease(clamp((t-s.at)/.6));s.line.setAttribute('stroke-dashoffset',s.n*(1-p));s.line.setAttribute('opacity',p?1:0)}
+  tag.setAttribute('opacity',clamp((t-5)/.4));
+  title.setAttribute('opacity',fade(t,5,15));
+  shadow.setAttribute('fill',t>=10?'#ffd43b':'#fff'); boxing.setAttribute('fill',t>=11.6?'#ffd43b':'#fff');
+  const l=LABELS.find(([a,b])=>t>=a&&t<b);
+  note.setAttribute('opacity',l?fade(t,l[0],l[1],.3):0); say.textContent=l?l[2]:'';
+}
+window.DURATION=END; frame(0);
+if(!navigator.webdriver&&!location.hash){let t0=performance.now();const tick=now=>{frame(Math.min(END,(now-t0)/1000));requestAnimationFrame(tick)};requestAnimationFrame(tick);
+  onclick=()=>t0=performance.now()}
+</script>

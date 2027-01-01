@@ -1,0 +1,192 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shadowboxing page 4: walkthrough</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px auto; max-width: 1080px; padding: 0 16px; background: #fafaf7; color: #1d1d1b }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start }
+  .side { flex: 1; min-width: 280px }
+  button { font-size: 15px; padding: 6px 14px; margin-right: 6px; cursor: pointer }
+  input[type=range] { width: 100% }
+  #why { font-size: 17px; line-height: 1.5; min-height: 110px }
+  .key span { display: inline-block; width: 14px; height: 14px; border: 1px solid #777; vertical-align: -2px; margin: 0 4px 0 12px }
+  canvas { background: white; border: 1px solid #ccc; max-width: 100%; touch-action: none; cursor: grab }
+</style>
+<h1>Page 4, step by step</h1>
+<div class="row">
+  <svg id="grid" width="640" height="640" viewBox="0 0 640 640"></svg>
+  <div class="side">
+    <p><button id="prev">← Back</button><button id="next">Next →</button><button id="play">Play</button></p>
+    <input id="slider" type="range" min="0" value="0">
+    <h2 id="title"></h2>
+    <p id="why"></p>
+    <p id="count"></p>
+    <p class="key"><span style="background:#bfe3b4"></span>stays<span style="background:#57534e"></span>cut away<span style="background:#fff"></span>undecided<span style="border:3px solid #e8590c"></span>changed now<span style="border:3px solid #1c7ed6"></span>clue used</p>
+    <p>Arrow keys also step.</p>
+  </div>
+</div>
+<h2>Then fold it</h2>
+<p>Drag the slider to fold the kept shape; drag the picture to turn it. Each colour is one face.</p>
+<p><input id="fold" type="range" min="0" max="100" value="0" style="max-width:640px"> <button id="auto">Fold / unfold</button></p>
+<canvas id="box" width="640" height="560"></canvas>
+<p id="result"></p>
+<script>
+const D = /*DATA*/null;
+const S = 40, COLORS = ['#ffc9c9', '#ffe066', '#b2f2bb', '#a5d8ff', '#d0bfff', '#ffd8a8'];
+const key = (r, c) => r + ',' + c;
+const numbers = new Map(D.numbers.map(([r, c, v]) => [key(r, c), v]));
+const grey = new Map(D.grey.map(([r, c, k]) => [key(r, c), k]));
+const arrows = new Map(D.arrows.map(([r, c, d]) => [key(r, c), d]));
+const svg = document.getElementById('grid'), slider = document.getElementById('slider');
+slider.max = D.steps.length - 1;
+let step = 0, timer = null;
+
+function el(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+}
+
+function drawGrid() {
+  const state = new Map();
+  for (let i = 0; i <= step; i++) for (const [r, c, v] of D.steps[i].new) state.set(key(r, c), v);
+  const now = D.steps[step];
+  svg.replaceChildren();
+  for (let r = 0; r < D.n; r++) for (let c = 0; c < D.n; c++) {
+    const k = key(r, c), v = state.get(k), x = c * S, y = r * S, mx = x + S / 2, my = y + S / 2;
+    el('rect', { x, y, width: S, height: S, fill: v === 1 ? '#bfe3b4' : v === 0 ? '#57534e' : '#fff', stroke: '#999' });
+    const ink = v === 0 ? '#fff' : '#000';
+    if (grey.get(k) === 'circle') el('circle', { cx: mx, cy: my, r: 14, fill: '#bbb' });
+    if (grey.get(k) === 'square') el('rect', { x: mx - 14, y: my - 14, width: 28, height: 28, fill: '#bbb' });
+    if (numbers.has(k)) el('text', { x: mx, y: my + 7, 'text-anchor': 'middle', 'font-size': 20, fill: '#000' }, numbers.get(k));
+    for (const way of arrows.get(k) || '') {
+      const [dx, dy] = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }[way];
+      const tx = mx + dx * 16, ty = my + dy * 16;
+      el('line', { x1: mx, y1: my, x2: tx - dx * 5, y2: ty - dy * 5, stroke: ink, 'stroke-width': 2.5 });
+      el('polygon', { points: `${tx},${ty} ${tx - dx * 7 + dy * 4},${ty - dy * 7 + dx * 4} ${tx - dx * 7 - dy * 4},${ty - dy * 7 - dx * 4}`, fill: ink });
+    }
+  }
+  const outline = (r, c, color) => el('rect', { x: c * S + 2, y: r * S + 2, width: S - 4, height: S - 4, fill: 'none', stroke: color, 'stroke-width': 3 });
+  if (step) for (const [r, c] of now.new) outline(r, c, '#e8590c');
+  if (now.clue) outline(now.clue[0], now.clue[1], '#1c7ed6');
+  document.getElementById('title').textContent = `Step ${step} of ${D.steps.length - 1}: ${now.kind}`;
+  document.getElementById('why').textContent = now.why;
+  const kept = [...state.values()].filter(v => v === 1).length;
+  document.getElementById('count').textContent = `${kept} staying, ${state.size - kept} cut, ${D.n * D.n - state.size} undecided`;
+  slider.value = step;
+}
+const go = i => { step = Math.max(0, Math.min(D.steps.length - 1, i)); drawGrid(); };
+document.getElementById('prev').onclick = () => go(step - 1);
+document.getElementById('next').onclick = () => go(step + 1);
+slider.oninput = () => go(+slider.value);
+document.getElementById('play').onclick = e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = 'Play'; return; }
+  e.target.textContent = 'Pause';
+  timer = setInterval(() => step < D.steps.length - 1 ? go(step + 1) : e.target.click(), 700);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.type === 'range') return;
+  if (e.key === 'ArrowRight') go(step + 1);
+  if (e.key === 'ArrowLeft') go(step - 1);
+});
+
+// Folding: a spanning tree of the kept cells; each tree edge that changes face is a 90° hinge.
+const cells = Object.keys(D.face).map(k => k.split(',').map(Number));
+const kept = new Set(Object.keys(D.face));
+const parent = new Map([[key(...cells[0]), null]]);
+const queue = [cells[0]];
+const WAYS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+while (queue.length) {
+  const [r, c] = queue.shift();
+  for (const [dr, dc] of WAYS) {
+    const k = key(r + dr, c + dc);
+    if (kept.has(k) && !parent.has(k)) { parent.set(k, { r, c, dr, dc }); queue.push([r + dr, c + dc]); }
+  }
+}
+function place(point, k, angle) {
+  let [x, y, z] = point;
+  for (let e = parent.get(k); e; k = key(e.r, e.c), e = parent.get(k)) {
+    if (D.face[k] === D.face[key(e.r, e.c)]) continue;
+    const hx = e.c + 0.5 + e.dc / 2, hy = e.r + 0.5 + e.dr / 2;
+    const s = (x - hx) * e.dc + (y - hy) * e.dr;
+    const s2 = s * Math.cos(angle) + z * Math.sin(angle);
+    z = -s * Math.sin(angle) + z * Math.cos(angle);
+    x += (s2 - s) * e.dc;
+    y += (s2 - s) * e.dr;
+  }
+  return [x, y, z];
+}
+const canvas = document.getElementById('box'), ctx = canvas.getContext('2d'), fold = document.getElementById('fold');
+let yaw = 0, pitch = 0;
+function drawBox() {
+  const t = fold.value / 100, angle = t * Math.PI / 2;
+  const quads = cells.map(([r, c]) => {
+    const k = key(r, c);
+    return { k, pts: [[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1], [c + .5, r + .5]].map(([x, y]) => place([x, y, 0], k, angle)) };
+  });
+  const all = quads.flatMap(q => q.pts);
+  const mid = [0, 1, 2].map(i => (Math.min(...all.map(p => p[i])) + Math.max(...all.map(p => p[i]))) / 2);
+  const scale = 30 + 22 * t;
+  const view = p => {
+    let [x, y, z] = p.map((v, i) => v - mid[i]);
+    [x, z] = [x * Math.cos(yaw) + z * Math.sin(yaw), -x * Math.sin(yaw) + z * Math.cos(yaw)];
+    [y, z] = [y * Math.cos(pitch) - z * Math.sin(pitch), y * Math.sin(pitch) + z * Math.cos(pitch)];
+    return [canvas.width / 2 + x * scale, canvas.height / 2 + y * scale, z];
+  };
+  for (const q of quads) q.v = q.pts.map(view);
+  quads.sort((a, b) => a.v[4][2] - b.v[4][2]);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const q of quads) {
+    ctx.beginPath();
+    q.v.slice(0, 4).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    ctx.fillStyle = COLORS[D.face[q.k]];
+    ctx.fill();
+    const [a, b, , d] = q.v, e = [0, 1, 2].map(i => (b[i] - a[i]) / (i < 2 ? scale : 1)), f = [0, 1, 2].map(i => (d[i] - a[i]) / (i < 2 ? scale : 1));
+    const nx = e[1] * f[2] - e[2] * f[1], ny = e[2] * f[0] - e[0] * f[2], nz = e[0] * f[1] - e[1] * f[0];
+    const light = Math.abs(-0.3 * nx - 0.6 * ny + 0.74 * nz) / Math.hypot(nx, ny, nz);
+    ctx.fillStyle = `rgba(0,0,0,${0.35 * (1 - light)})`;
+    ctx.fill();
+    ctx.stroke();
+    const [x, y] = q.v[4];
+    ctx.fillStyle = '#666';
+    ctx.strokeStyle = '#333';
+    if (grey.get(q.k) === 'circle') { ctx.beginPath(); ctx.arc(x, y, scale * .32, 0, 7); ctx.fillStyle = '#999'; ctx.fill(); }
+    if (grey.get(q.k) === 'square') { ctx.fillStyle = '#999'; ctx.fillRect(x - scale * .3, y - scale * .3, scale * .6, scale * .6); }
+    if (numbers.has(q.k)) {
+      ctx.fillStyle = '#000';
+      ctx.font = `${scale * .5}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(numbers.get(q.k), x, y);
+    }
+  }
+}
+function turnWithFold() { yaw = 0.6 * fold.value / 100; pitch = -0.6 * fold.value / 100; drawBox(); }
+fold.oninput = turnWithFold;
+let anim = null, dir = 1;
+document.getElementById('auto').onclick = () => {
+  clearInterval(anim);
+  dir = +fold.value >= 100 ? -1 : +fold.value <= 0 ? 1 : -dir;
+  anim = setInterval(() => {
+    fold.value = +fold.value + dir;
+    turnWithFold();
+    if (+fold.value <= 0 || +fold.value >= 100) clearInterval(anim);
+  }, 30);
+};
+let last = null;
+canvas.onpointerdown = e => { last = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointerup = () => last = null;
+canvas.onpointermove = e => {
+  if (!last) return;
+  yaw += (e.clientX - last[0]) * .01;
+  pitch -= (e.clientY - last[1]) * .01;
+  last = [e.clientX, e.clientY];
+  drawBox();
+};
+document.getElementById('result').textContent =
+  `Box ${D.dims.join(' × ')}. Face sums: ${D.sums.join(', ')}. Product: ${D.product.toLocaleString()}.` +
+  (D.unique ? '' : ' Warning: more than one solution was found.');
+go(0);
+drawBox();
+</script>

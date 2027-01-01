@@ -1,0 +1,98 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shadowboxing page 2: walkthrough</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px auto; max-width: 1080px; padding: 0 16px; background: #fafaf7; color: #1d1d1b }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start }
+  .side { flex: 1; min-width: 280px }
+  button { font-size: 15px; padding: 6px 14px; margin-right: 6px; cursor: pointer }
+  input[type=range] { width: 100% }
+  #why { font-size: 17px; line-height: 1.5; min-height: 110px }
+  .key span { display: inline-block; width: 14px; height: 14px; border: 1px solid #777; vertical-align: -2px; margin: 0 4px 0 12px }
+  canvas { background: white; border: 1px solid #ccc; max-width: 100%; touch-action: none; cursor: grab }
+</style>
+<h1>Page 2, step by step</h1>
+<div class="row">
+  <svg id="grid" width="640" height="640" viewBox="0 0 640 640"></svg>
+  <div class="side">
+    <p><button id="prev">← Back</button><button id="next">Next →</button><button id="play">Play</button></p>
+    <input id="slider" type="range" min="0" value="0">
+    <h2 id="title"></h2>
+    <p id="why"></p>
+    <p id="count"></p>
+    <p class="key"><span style="background:#f4a261"></span>shaded<span style="background:#57534e"></span>empty<span style="background:#fff"></span>undecided<span style="border:3px solid #c92a2a"></span>changed now<span style="border:3px solid #1c7ed6"></span>clue used</p>
+    <p>Arrow keys also step.</p>
+  </div>
+</div>
+<h2>The 180° turn</h2>
+<p>Drag the slider. The blue outline is a copy of the shape; at 180° it lands exactly on itself.</p>
+<p><input id="turn" type="range" min="0" max="180" value="0" style="max-width:640px"></p>
+<svg id="spin" width="640" height="640"></svg>
+<script>
+const D = /*DATA*/null;
+const S = 40, key = (r, c) => r + ',' + c;
+const numbers = new Map(D.numbers.map(([r, c, v]) => [key(r, c), v]));
+const svg = document.getElementById('grid'), slider = document.getElementById('slider');
+svg.setAttribute('viewBox', `0 0 ${D.n * S} ${D.n * S}`);
+slider.max = D.steps.length - 1;
+let step = 0, timer = null;
+function el(parent, tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  parent.appendChild(e);
+  return e;
+}
+function cells(parent, state) {
+  for (let r = 0; r < D.n; r++) for (let c = 0; c < D.n; c++) {
+    const k = key(r, c), v = state.get(k), x = c * S, y = r * S;
+    el(parent, 'rect', { x, y, width: S, height: S, fill: v === 1 ? '#f4a261' : v === 0 ? '#57534e' : '#fff', stroke: '#999' });
+    if (numbers.has(k)) el(parent, 'text', { x: x + S / 2, y: y + S / 2 + 7, 'text-anchor': 'middle', 'font-size': 19 }, numbers.get(k));
+  }
+}
+function drawGrid() {
+  const state = new Map();
+  for (let i = 0; i <= step; i++) for (const [r, c, v] of D.steps[i].new) state.set(key(r, c), v);
+  const now = D.steps[step];
+  svg.replaceChildren();
+  cells(svg, state);
+  const outline = (r, c, color) => el(svg, 'rect', { x: c * S + 2, y: r * S + 2, width: S - 4, height: S - 4, fill: 'none', stroke: color, 'stroke-width': 3 });
+  if (step) for (const [r, c] of now.new) outline(r, c, '#c92a2a');
+  if (now.clue) outline(now.clue[0], now.clue[1], '#1c7ed6');
+  if (now.kind === 'New rule' || now.kind === 'Symmetry') el(svg, 'circle', { cx: D.centre[1] * S, cy: D.centre[0] * S, r: 6, fill: '#1c7ed6' });
+  document.getElementById('title').textContent = `Step ${step} of ${D.steps.length - 1}: ${now.kind}`;
+  document.getElementById('why').textContent = now.why;
+  const shaded = [...state.values()].filter(v => v === 1).length;
+  document.getElementById('count').textContent = `${shaded} shaded, ${state.size - shaded} empty, ${D.n * D.n - state.size} undecided`;
+  slider.value = step;
+}
+const go = i => { step = Math.max(0, Math.min(D.steps.length - 1, i)); drawGrid(); };
+document.getElementById('prev').onclick = () => go(step - 1);
+document.getElementById('next').onclick = () => go(step + 1);
+slider.oninput = () => go(+slider.value);
+document.getElementById('play').onclick = e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = 'Play'; return; }
+  e.target.textContent = 'Pause';
+  timer = setInterval(() => step < D.steps.length - 1 ? go(step + 1) : e.target.click(), 700);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.type === 'range') return;
+  if (e.key === 'ArrowRight') go(step + 1);
+  if (e.key === 'ArrowLeft') go(step - 1);
+});
+const spin = document.getElementById('spin'), turn = document.getElementById('turn');
+{ // room for the corners: the farthest corner sweeps a circle about the turning point
+  const cx = D.centre[1] * S, cy = D.centre[0] * S, w = D.n * S;
+  const reach = Math.hypot(Math.max(cx, w - cx), Math.max(cy, w - cy)) + 8;
+  spin.setAttribute('viewBox', `${cx - reach} ${cy - reach} ${2 * reach} ${2 * reach}`);
+}
+const final = new Map();
+for (let r = 0; r < D.n; r++) for (let c = 0; c < D.n; c++) final.set(key(r, c), 0);
+for (const [r, c] of D.shaded) final.set(key(r, c), 1);
+cells(spin, final);
+const ghost = el(spin, 'g', {});
+for (const [r, c] of D.shaded) el(ghost, 'rect', { x: c * S + 5, y: r * S + 5, width: S - 10, height: S - 10, fill: 'none', stroke: '#1c7ed6', 'stroke-width': 3 });
+turn.oninput = () => ghost.setAttribute('transform', `rotate(${turn.value} ${D.centre[1] * S} ${D.centre[0] * S})`);
+el(spin, 'circle', { cx: D.centre[1] * S, cy: D.centre[0] * S, r: 6, fill: '#1c7ed6' });
+go(0);
+</script>

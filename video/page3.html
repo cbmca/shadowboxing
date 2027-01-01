@@ -1,0 +1,63 @@
+<!doctype html><meta charset=utf-8><title>Shadowboxing: page 3</title>
+<style>body{margin:0;background:#2b2b30;font-family:system-ui}svg{display:block;width:100vw;height:100vh}</style>
+<svg id=svg viewBox="0 0 1920 1080"></svg>
+<script src="solve.js"></script>
+<script>
+const D={"numbers": [[0, 1, 8], [0, 3, 8], [0, 6, 1], [0, 8, 16], [1, 2, 4], [1, 5, 4], [1, 7, 3], [2, 1, 4], [2, 3, 11], [2, 11, 7], [3, 0, 4], [3, 10, 16], [4, 4, 20], [5, 9, 6], [5, 11, 7], [6, 0, 9], [6, 2, 20], [7, 7, 8], [8, 1, 1], [8, 11, 8], [9, 0, 3], [9, 8, 4], [9, 10, 3], [10, 4, 8], [10, 6, 9], [10, 9, 1], [11, 3, 7], [11, 5, 7], [11, 8, 3], [11, 10, 8]], "race": [[0, 6, 1], [8, 1, 1], [10, 9, 1], [9, 9, 0], [10, 8, 0], [10, 10, 0], [11, 9, 0], [7, 1, 0], [8, 0, 0], [8, 2, 0], [9, 1, 0], [0, 5, 0], [0, 7, 0], [1, 6, 0], [9, 8, 1], [8, 8, 1], [8, 9, 0], [7, 7, 0], [9, 10, 1], [7, 9, 0], [8, 10, 1], [8, 11, 0], [9, 11, 0], [7, 10, 1], [6, 10, 0], [7, 11, 0], [7, 8, 0], [8, 7, 1], [9, 7, 1], [8, 6, 0], [9, 6, 0], [10, 7, 0], [7, 6, 1], [10, 11, 0], [6, 11, 1], [11, 10, 0], [11, 11, 0], [11, 8, 1], [11, 7, 1], [11, 6, 1], [10, 6, 0], [11, 5, 0], [10, 5, 1], [11, 4, 0], [10, 4, 1], [11, 3, 0], [5, 9, 1], [8, 5, 0], [9, 4, 1], [9, 5, 1], [8, 4, 0], [7, 2, 1], [7, 0, 0], [7, 3, 1], [8, 3, 0], [7, 4, 1], [7, 5, 1], [9, 2, 1], [9, 3, 1], [10, 3, 1], [10, 2, 1], [10, 1, 0], [11, 2, 0], [11, 1, 0], [9, 0, 1], [10, 0, 1], [11, 0, 1], [0, 0, 0], [0, 1, 0], [0, 2, 0], [0, 3, 0], [0, 4, 0], [0, 8, 0], [0, 9, 0], [0, 10, 0], [0, 11, 1], [1, 0, 0], [1, 1, 0], [1, 2, 1], [1, 3, 1], [1, 4, 1], [1, 5, 1], [1, 7, 1], [1, 8, 0], [1, 9, 0], [1, 10, 0], [1, 11, 1], [2, 0, 1], [2, 1, 1], [2, 2, 0], [2, 3, 0], [2, 4, 0], [2, 5, 0], [2, 6, 0], [2, 7, 1], [2, 8, 0], [2, 9, 0], [2, 10, 0], [2, 11, 1], [3, 0, 1], [3, 1, 1], [3, 2, 0], [3, 3, 0], [3, 4, 0], [3, 5, 0], [3, 6, 0], [3, 7, 1], [3, 8, 0], [3, 9, 0], [3, 10, 0], [3, 11, 1], [4, 0, 0], [4, 1, 0], [4, 2, 1], [4, 3, 1], [4, 4, 1], [4, 5, 1], [4, 6, 1], [4, 7, 0], [4, 8, 1], [4, 9, 1], [4, 10, 0], [4, 11, 1], [5, 0, 0], [5, 1, 0], [5, 2, 1], [5, 3, 1], [5, 4, 1], [5, 5, 1], [5, 6, 1], [5, 7, 0], [5, 8, 1], [5, 10, 0], [5, 11, 1], [6, 0, 0], [6, 1, 0], [6, 2, 1], [6, 3, 1], [6, 4, 1], [6, 5, 1], [6, 6, 1], [6, 7, 0], [6, 8, 1], [6, 9, 1]], "shaded": [[0, 6], [0, 11], [1, 2], [1, 3], [1, 4], [1, 5], [1, 7], [1, 11], [2, 0], [2, 1], [2, 7], [2, 11], [3, 0], [3, 1], [3, 7], [3, 11], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [4, 8], [4, 9], [4, 11], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [5, 8], [5, 9], [5, 11], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [6, 8], [6, 9], [6, 11], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6], [7, 10], [8, 1], [8, 7], [8, 8], [8, 10], [9, 0], [9, 2], [9, 3], [9, 4], [9, 5], [9, 7], [9, 8], [9, 10], [10, 0], [10, 2], [10, 3], [10, 4], [10, 5], [10, 9], [11, 0], [11, 6], [11, 7], [11, 8]], "rect": [[4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]], "never": [[1, 6], [2, 2], [2, 3], [2, 4], [2, 5], [2, 6], [3, 2], [3, 3], [3, 4], [3, 5], [3, 6]], "neverBorder": [[0, 6], [1, 2], [1, 3], [1, 4], [1, 5], [1, 7], [2, 0], [2, 1], [2, 7], [3, 0], [3, 1], [3, 7], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6]], "counted": [[4, 0], [4, 1], [5, 0], [5, 1], [6, 0], [6, 1], [7, 0], [7, 1], [8, 0]], "countedBorder": [[2, 0], [2, 1], [3, 0], [3, 1], [4, 2], [4, 3], [4, 4], [4, 5], [4, 6], [5, 2], [5, 3], [5, 4], [5, 5], [5, 6], [6, 2], [6, 3], [6, 4], [6, 5], [6, 6], [7, 2], [7, 3], [7, 4], [7, 5], [7, 6], [8, 1], [9, 0], [10, 0], [11, 0]]};
+const {board,S,note}=layout({page:3,name:'Choco Banana',date:'Jul 2023',colour:'#e8a09a',concept:'Forbidden shapes',n:12});
+const key=(r,c)=>r+','+c;
+const square=(g,r,c,fill,o=1)=>el(g,'rect',{x:c*S,y:r*S,width:S,height:S,fill,'fill-opacity':o});
+const cells=el(board,'g',{}), demo=el(board,'g',{});
+for(let i=0;i<=12;i++){const edge=!(i%12);for(const a of[{x1:0,y1:i*S,x2:1000,y2:i*S},{x1:i*S,y1:0,x2:i*S,y2:1000}])el(board,'line',{...a,stroke:edge?'#111':'#9a9a9a','stroke-width':edge?6:2})}
+const marks=el(board,'g',{}), digits={};
+for(const[r,c,v]of D.numbers)digits[key(r,c)]=text(board,c*S+S/2,r*S+S/2+14,40,'#111',v);
+
+// outline of a set of cells: every side that faces a cell outside the set
+function outline(g,list,colour){const has=new Set(list.map(([r,c])=>key(r,c)));let d='';
+  for(const[r,c]of list){const x=c*S,y=r*S;
+    if(!has.has(key(r-1,c)))d+=`M${x},${y}h${S}`;if(!has.has(key(r+1,c)))d+=`M${x},${y+S}h${S}`;
+    if(!has.has(key(r,c-1)))d+=`M${x},${y}v${S}`;if(!has.has(key(r,c+1)))d+=`M${x+S},${y}v${S}`}
+  el(g,'path',{d,fill:'none',stroke:colour,'stroke-width':10,'stroke-linecap':'square'})}
+const group=()=>el(demo,'g',{});
+const d1=group(), d2=group(), d3=group();
+for(const[r,c]of D.rect)square(d1,r,c,SHADE);
+outline(d1,D.rect,'#ffb000');
+for(const[r,c]of D.neverBorder)square(d2,r,c,SHADE);
+for(const[r,c]of D.never)square(d2,r,c,'#ffd9d4');
+outline(d2,D.never,'#e03131');
+for(const[r,c]of D.countedBorder)square(d3,r,c,SHADE);
+const tally=D.counted.map(([r,c])=>square(d3,r,c,'#ffe27a'));
+outline(d3,D.counted,'#ffb000');
+
+// the past puzzle it comes from
+const thumb=el(svg,'g',{});
+el(thumb,'rect',{x:1100,y:750,width:300,height:300,fill:'#fff'});
+el(thumb,'image',{href:'../solvers/archive/choco-banana.png',x:1108,y:758,width:284,height:284});
+
+const RACE=19.3, SOLVED=21.8;
+const fade=(t,a,b)=>clamp((t-a)/.3)*clamp((b-t)/.3);
+function frame(t){
+  thumb.setAttribute('opacity',clamp((t-6)/.4));
+  d1.setAttribute('opacity',fade(t,8,11)); d2.setAttribute('opacity',fade(t,11,14)); d3.setAttribute('opacity',fade(t,14,19.2));
+  const counted=Math.floor(clamp((t-14.6)/3)*tally.length+1e-9);
+  tally.forEach((s,i)=>s.setAttribute('opacity',i<counted?1:0));
+
+  cells.replaceChildren(); marks.replaceChildren();
+  const done=Math.round(clamp((t-RACE)/(SOLVED-RACE))*D.race.length), dark=new Set();
+  for(const[r,c,v]of D.race.slice(0,done)){
+    if(v){square(cells,r,c,SHADE);dark.add(key(r,c))}
+    else if(t<SOLVED&&!digits[key(r,c)])el(marks,'circle',{cx:c*S+S/2,cy:r*S+S/2,r:7,fill:'#9a9a9a'})}
+  const demoDark=t>=8&&t<11?D.rect:t>=11&&t<14?D.neverBorder:t>=14&&t<19.2?D.countedBorder:[];
+  for(const[r,c]of demoDark)dark.add(key(r,c));
+  for(const k in digits)digits[k].setAttribute('fill',dark.has(k)?'#fff':'#111');
+
+  if(t<6)note('What’s forbidden?');
+  else if(t<8)note('Choco Banana','A past puzzle type');
+  else if(t<11)note('Shaded groups:','always rectangles');
+  else if(t<14)note('Unshaded groups:','never rectangles');
+  else if(t<19.2)note('Number = group size',counted?`Count: ${counted}`:'');
+  else if(t<SOLVED)note('Solving…');
+  else note('1 solution');
+}
+play(24);
+</script>

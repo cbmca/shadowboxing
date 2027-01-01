@@ -1,0 +1,192 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Shadowboxing page 4: walkthrough</title>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 24px auto; max-width: 1080px; padding: 0 16px; background: #fafaf7; color: #1d1d1b }
+  .row { display: flex; gap: 28px; flex-wrap: wrap; align-items: flex-start }
+  .side { flex: 1; min-width: 280px }
+  button { font-size: 15px; padding: 6px 14px; margin-right: 6px; cursor: pointer }
+  input[type=range] { width: 100% }
+  #why { font-size: 17px; line-height: 1.5; min-height: 110px }
+  .key span { display: inline-block; width: 14px; height: 14px; border: 1px solid #777; vertical-align: -2px; margin: 0 4px 0 12px }
+  canvas { background: white; border: 1px solid #ccc; max-width: 100%; touch-action: none; cursor: grab }
+</style>
+<h1>Page 4, step by step</h1>
+<div class="row">
+  <svg id="grid" width="640" height="640" viewBox="0 0 640 640"></svg>
+  <div class="side">
+    <p><button id="prev">← Back</button><button id="next">Next →</button><button id="play">Play</button></p>
+    <input id="slider" type="range" min="0" value="0">
+    <h2 id="title"></h2>
+    <p id="why"></p>
+    <p id="count"></p>
+    <p class="key"><span style="background:#bfe3b4"></span>stays<span style="background:#57534e"></span>cut away<span style="background:#fff"></span>undecided<span style="border:3px solid #e8590c"></span>changed now<span style="border:3px solid #1c7ed6"></span>clue used</p>
+    <p>Arrow keys also step.</p>
+  </div>
+</div>
+<h2>Then fold it</h2>
+<p>Drag the slider to fold the kept shape; drag the picture to turn it. Each colour is one face.</p>
+<p><input id="fold" type="range" min="0" max="100" value="0" style="max-width:640px"> <button id="auto">Fold / unfold</button></p>
+<canvas id="box" width="640" height="560"></canvas>
+<p id="result"></p>
+<script>
+const D = {"n": 16, "numbers": [[0, 9, 4], [0, 12, 3], [1, 1, 2], [2, 12, 2], [3, 0, 3], [4, 7, 5], [5, 5, 4], [5, 10, 9], [6, 1, 5], [6, 8, 6], [7, 5, 3], [7, 9, 8], [8, 6, 8], [8, 10, 4], [8, 15, 2], [9, 7, 7], [10, 10, 3], [10, 12, 3], [11, 1, 7], [11, 8, 2], [13, 3, 6], [13, 10, 5], [15, 0, 3], [15, 3, 2], [15, 11, 4]], "arrows": [[0, 0, "D"], [0, 4, "DR"], [0, 7, "DR"], [0, 15, "L"], [1, 10, "DU"], [1, 13, "L"], [2, 2, "DL"], [2, 5, "DR"], [2, 15, "L"], [3, 4, "DLR"], [3, 8, "DLR"], [4, 2, "RU"], [4, 12, "LR"], [4, 14, "DL"], [5, 3, "U"], [6, 6, "DRU"], [7, 0, "R"], [7, 12, "DR"], [7, 14, "DLU"], [8, 1, "DRU"], [8, 3, "DLU"], [9, 9, "LU"], [9, 14, "U"], [10, 5, "DU"], [11, 3, "DLRU"], [11, 13, "LU"], [12, 7, "L"], [12, 11, "DL"], [12, 15, "U"], [13, 0, "DRU"], [13, 13, "L"], [14, 2, "LRU"], [14, 5, "LU"], [14, 14, "L"], [15, 6, "LU"], [15, 8, "R"], [15, 15, "L"]], "grey": [[1, 1, "circle"], [2, 12, "square"], [4, 7, "square"], [6, 1, "square"], [7, 9, "square"], [8, 10, "circle"], [9, 7, "square"], [10, 10, "square"], [10, 12, "circle"], [11, 1, "square"], [13, 10, "circle"], [15, 11, "square"]], "steps": [{"kind": "Start", "why": "The untouched grid. Grey cells and numbers are clues; arrows are clues that are not on the box.", "clue": null, "new": []}, {"kind": "Rule", "why": "Arrow cells are never part of the box, so cut all of them.", "clue": null, "new": [[0, 0, 0], [0, 4, 0], [0, 7, 0], [0, 15, 0], [1, 10, 0], [1, 13, 0], [2, 2, 0], [2, 5, 0], [2, 15, 0], [3, 4, 0], [3, 8, 0], [4, 2, 0], [4, 12, 0], [4, 14, 0], [5, 3, 0], [6, 6, 0], [7, 0, 0], [7, 12, 0], [7, 14, 0], [8, 1, 0], [8, 3, 0], [9, 9, 0], [9, 14, 0], [10, 5, 0], [11, 3, 0], [11, 13, 0], [12, 7, 0], [12, 11, 0], [12, 15, 0], [13, 0, 0], [13, 13, 0], [14, 2, 0], [14, 5, 0], [14, 14, 0], [15, 6, 0], [15, 8, 0], [15, 15, 0]]}, {"kind": "Rule", "why": "Numbered cells are always part of the box, so mark all of them as staying.", "clue": null, "new": [[0, 9, 1], [0, 12, 1], [1, 1, 1], [2, 12, 1], [3, 0, 1], [4, 7, 1], [5, 5, 1], [5, 10, 1], [6, 1, 1], [6, 8, 1], [7, 5, 1], [7, 9, 1], [8, 6, 1], [8, 10, 1], [8, 15, 1], [9, 7, 1], [10, 10, 1], [10, 12, 1], [11, 1, 1], [11, 8, 1], [13, 3, 1], [13, 10, 1], [15, 0, 1], [15, 3, 1], [15, 11, 1]]}, {"kind": "Number", "why": "The 9 at row 6, column 11 needs every remaining cell around it, so they all stay.", "clue": [5, 10], "new": [[4, 9, 1], [4, 10, 1], [4, 11, 1], [5, 9, 1], [5, 11, 1], [6, 9, 1], [6, 10, 1], [6, 11, 1]]}, {"kind": "Arrow", "why": "The arrow at row 1, column 1 points down. The nearest box cell can only be at distance 1 or 2 or 3, and that settles these cells.", "clue": [0, 0], "new": [[0, 1, 0]]}, {"kind": "Arrow", "why": "The arrow at row 1, column 5 points down/right. The nearest box cell can only be at distance 1 or 2 or 4 or 5, and that settles these cells.", "clue": [0, 4], "new": [[0, 3, 0]]}, {"kind": "Arrow", "why": "The arrow at row 1, column 8 points down/right. The nearest box cell can only be at distance 1 or 2, and that settles these cells.", "clue": [0, 7], "new": [[0, 6, 0]]}, {"kind": "Arrow", "why": "The arrow at row 1, column 16 points left. The nearest box cell can only be at distance 1 or 2 or 3, and that settles these cells.", "clue": [0, 15], "new": [[1, 15, 0]]}, {"kind": "Arrow", "why": "The arrow at row 2, column 11 points down/up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [1, 10], "new": [[0, 10, 1], [2, 10, 1], [1, 9, 0], [1, 11, 0]]}, {"kind": "Arrow", "why": "The arrow at row 2, column 14 points left. The nearest box cell can only be at distance 9 different values, and that settles these cells.", "clue": [1, 13], "new": [[0, 13, 0], [2, 13, 0], [1, 14, 0]]}, {"kind": "Arrow", "why": "The arrow at row 3, column 3 points down/left. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [2, 2], "new": [[1, 2, 0], [3, 2, 1], [2, 1, 1], [2, 3, 0]]}, {"kind": "Arrow", "why": "The arrow at row 3, column 6 points down/right. The nearest box cell can only be at distance 1 or 2 or 3, and that settles these cells.", "clue": [2, 5], "new": [[1, 5, 0], [2, 4, 0]]}, {"kind": "Arrow", "why": "The arrow at row 3, column 16 points left. The nearest box cell can only be at distance 1 or 3, and that settles these cells.", "clue": [2, 15], "new": [[3, 15, 0]]}, {"kind": "Arrow", "why": "The arrow at row 4, column 9 points down/left/right. The nearest box cell can only be at distance 1 or 2 or 3, and that settles these cells.", "clue": [3, 8], "new": [[2, 8, 0]]}, {"kind": "Arrow", "why": "The arrow at row 5, column 3 points right/up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [4, 2], "new": [[5, 2, 0], [4, 1, 0], [4, 3, 1]]}, {"kind": "Arrow", "why": "The arrow at row 5, column 13 points left/right. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [4, 12], "new": [[3, 12, 0], [5, 12, 0], [4, 13, 1]]}, {"kind": "Arrow", "why": "The arrow at row 5, column 15 points down/left. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [4, 14], "new": [[3, 14, 0], [5, 14, 1], [4, 15, 0]]}, {"kind": "Arrow", "why": "The arrow at row 6, column 4 points up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [5, 3], "new": [[6, 3, 0], [5, 4, 0]]}, {"kind": "Arrow", "why": "The arrow at row 7, column 7 points down/right/up. The nearest box cell can only be at distance 1 or 2, and that settles these cells.", "clue": [6, 6], "new": [[6, 5, 0]]}, {"kind": "Arrow", "why": "The arrow at row 8, column 1 points right. The nearest box cell can only be at distance 1 or 2 or 3, and that settles these cells.", "clue": [7, 0], "new": [[6, 0, 0], [8, 0, 0]]}, {"kind": "Arrow", "why": "The arrow at row 8, column 13 points down/right. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [7, 12], "new": [[6, 12, 0], [8, 12, 1], [7, 11, 0], [7, 13, 1]]}, {"kind": "Arrow", "why": "The arrow at row 8, column 15 points down/left/up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [7, 14], "new": [[6, 14, 1], [8, 14, 1], [7, 15, 0]]}, {"kind": "Arrow", "why": "The arrow at row 9, column 2 points down/right/up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [8, 1], "new": [[7, 1, 1], [9, 1, 1], [8, 2, 1]]}, {"kind": "Arrow", "why": "The arrow at row 9, column 4 points down/left/up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [8, 3], "new": [[7, 3, 1], [9, 3, 1], [8, 4, 0]]}, {"kind": "Arrow", "why": "The arrow at row 10, column 10 points left/up. The nearest box cell can only be at distance 1 or 2, and that settles these cells.", "clue": [9, 9], "new": [[10, 9, 0], [9, 10, 0]]}, {"kind": "Arrow", "why": "The arrow at row 10, column 15 points up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [9, 14], "new": [[10, 14, 0], [9, 13, 0], [9, 15, 0]]}, {"kind": "Arrow", "why": "The arrow at row 11, column 6 points down/up. The nearest box cell can only be at distance 1 or 2 or 3, and that settles these cells.", "clue": [10, 5], "new": [[10, 4, 0], [10, 6, 0]]}, {"kind": "Arrow", "why": "The arrow at row 12, column 14 points left/up. The nearest box cell can only be at distance 1 or 3 or 4, and that settles these cells.", "clue": [11, 13], "new": [[12, 13, 0], [11, 14, 0]]}, {"kind": "Arrow", "why": "The arrow at row 13, column 8 points left. The nearest box cell can only be at distance 1 or 2, and that settles these cells.", "clue": [12, 7], "new": [[11, 7, 0], [13, 7, 0], [12, 8, 0]]}, {"kind": "Arrow", "why": "The arrow at row 13, column 12 points down/left. The nearest box cell can only be at distance 1 or 2, and that settles these cells.", "clue": [12, 11], "new": [[11, 11, 0], [12, 12, 0]]}, {"kind": "Arrow", "why": "The arrow at row 13, column 16 points up. The nearest box cell can only be at distance 1 or 2 or 4, and that settles these cells.", "clue": [12, 15], "new": [[13, 15, 0], [12, 14, 0]]}, {"kind": "Arrow", "why": "The arrow at row 14, column 14 points left. The nearest box cell can only be at distance 1 or 2 or 3, and that settles these cells.", "clue": [13, 13], "new": [[14, 13, 0], [13, 14, 0]]}, {"kind": "Arrow", "why": "The arrow at row 15, column 3 points left/right/up. The nearest box cell can only be at distance 1 or 2, and that settles these cells.", "clue": [14, 2], "new": [[15, 2, 0]]}, {"kind": "Arrow", "why": "The arrow at row 15, column 6 points left/up. The nearest box cell can only be at distance 1 or 2 or 5, and that settles these cells.", "clue": [14, 5], "new": [[15, 5, 0], [14, 6, 0]]}, {"kind": "Arrow", "why": "The arrow at row 15, column 15 points left. The nearest box cell can only be at distance 2 or 3 or 4 or 5, and that settles these cells.", "clue": [14, 14], "new": [[15, 14, 0], [14, 15, 0]]}, {"kind": "Arrow", "why": "The arrow at row 16, column 7 points left/up. The nearest box cell can only be at distance 2 or 3, and that settles these cells.", "clue": [15, 6], "new": [[15, 7, 0]]}, {"kind": "Arrow", "why": "The arrow at row 16, column 9 points right. The nearest box cell can only be at distance 1 or 2 or 3, and that settles these cells.", "clue": [15, 8], "new": [[14, 8, 0]]}, {"kind": "Shape", "why": "The box must be one connected piece. The piece at row 9, column 15 has only one way to join the rest.", "clue": null, "new": [[8, 13, 1]]}, {"kind": "Number", "why": "The 4 at row 1, column 10 needs every remaining cell around it, so they all stay.", "clue": [0, 9], "new": [[0, 8, 1], [1, 8, 1]]}, {"kind": "Number", "why": "The 3 at row 1, column 13 needs every remaining cell around it, so they all stay.", "clue": [0, 12], "new": [[0, 11, 1], [1, 12, 1]]}, {"kind": "Number", "why": "The 2 at row 2, column 2 already has its 2 box cells nearby, so every other cell around it is cut.", "clue": [1, 1], "new": [[0, 2, 0], [1, 0, 0], [2, 0, 0]]}, {"kind": "Number", "why": "The 2 at row 3, column 13 already has its 2 box cells nearby, so every other cell around it is cut.", "clue": [2, 12], "new": [[2, 11, 0], [3, 11, 0], [3, 13, 0]]}, {"kind": "Arrow", "why": "The arrow at row 1, column 8 points down/right. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [0, 7], "new": [[1, 7, 1]]}, {"kind": "Arrow", "why": "The arrow at row 4, column 5 points down/left/right. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [3, 4], "new": [[4, 4, 1], [3, 3, 1], [3, 5, 1]]}, {"kind": "Arrow", "why": "The arrow at row 4, column 9 points down/left/right. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [3, 8], "new": [[4, 8, 1], [3, 7, 1], [3, 9, 1]]}, {"kind": "Shape", "why": "The box must be one connected piece. The piece at row 2, column 2 has only one way to join the rest.", "clue": null, "new": [[3, 1, 1]]}, {"kind": "Number", "why": "The 3 at row 4, column 1 already has its 3 box cells nearby, so every other cell around it is cut.", "clue": [3, 0], "new": [[4, 0, 0]]}, {"kind": "Arrow", "why": "The arrow at row 3, column 6 points down/right. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [2, 5], "new": [[2, 6, 1]]}, {"kind": "Shape", "why": "The box must be one connected piece. The piece at row 2, column 2 has only one way to join the rest.", "clue": null, "new": [[4, 5, 1]]}, {"kind": "Shape", "why": "The box must be one connected piece. The piece at row 5, column 14 has only one way to join the rest.", "clue": null, "new": [[5, 13, 1]]}, {"kind": "What if", "why": "Suppose row 1, column 6 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [0, 5], "new": [[0, 5, 0]]}, {"kind": "Arrow", "why": "The arrow at row 1, column 5 points down/right. The nearest box cell can only be at distance 4, and that settles these cells.", "clue": [0, 4], "new": [[1, 4, 0]]}, {"kind": "What if", "why": "Suppose row 1, column 15 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [0, 14], "new": [[0, 14, 0]]}, {"kind": "What if", "why": "Suppose row 2, column 4 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [1, 3], "new": [[1, 3, 0]]}, {"kind": "What if", "why": "Suppose row 3, column 10 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [2, 9], "new": [[2, 9, 0]]}, {"kind": "Shape", "why": "The box must be one connected piece. The piece at row 3, column 11 has only one way to join the rest.", "clue": null, "new": [[3, 10, 1]]}, {"kind": "What if", "why": "Suppose row 3, column 15 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [2, 14], "new": [[2, 14, 0]]}, {"kind": "Arrow", "why": "The arrow at row 3, column 16 points left. The nearest box cell can only be at distance 3, and that settles these cells.", "clue": [2, 15], "new": [[5, 15, 0]]}, {"kind": "What if", "why": "Suppose row 4, column 7 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [3, 6], "new": [[3, 6, 1]]}, {"kind": "What if", "why": "Suppose row 5, column 7 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [4, 6], "new": [[4, 6, 1]]}, {"kind": "Number", "why": "The 5 at row 5, column 8 already has its 5 box cells nearby, so every other cell around it is cut.", "clue": [4, 7], "new": [[5, 6, 0], [5, 7, 0], [5, 8, 0]]}, {"kind": "Number", "why": "The 4 at row 6, column 6 already has its 4 box cells nearby, so every other cell around it is cut.", "clue": [5, 5], "new": [[6, 4, 0]]}, {"kind": "Arrow", "why": "The arrow at row 7, column 7 points down/right/up. The nearest box cell can only be at distance 2, and that settles these cells.", "clue": [6, 6], "new": [[7, 6, 0], [6, 7, 0]]}, {"kind": "Number", "why": "The 6 at row 7, column 9 needs every remaining cell around it, so they all stay.", "clue": [6, 8], "new": [[7, 7, 1], [7, 8, 1]]}, {"kind": "Number", "why": "The 8 at row 9, column 7 needs every remaining cell around it, so they all stay.", "clue": [8, 6], "new": [[8, 5, 1], [8, 7, 1], [9, 5, 1], [9, 6, 1]]}, {"kind": "Arrow", "why": "The arrow at row 11, column 6 points down/up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [10, 5], "new": [[11, 5, 1]]}, {"kind": "Number", "why": "The 3 at row 8, column 6 already has its 3 box cells nearby, so every other cell around it is cut.", "clue": [7, 5], "new": [[7, 4, 0]]}, {"kind": "Shape", "why": "The box must be one connected piece. The piece at row 8, column 4 has only one way to join the rest.", "clue": null, "new": [[7, 2, 1]]}, {"kind": "What if", "why": "Suppose row 6, column 2 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [5, 1], "new": [[5, 1, 1]]}, {"kind": "What if", "why": "Suppose row 7, column 14 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [6, 13], "new": [[6, 13, 1]]}, {"kind": "What if", "why": "Suppose row 9, column 9 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [8, 8], "new": [[8, 8, 1]]}, {"kind": "What if", "why": "Suppose row 8, column 11 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [7, 10], "new": [[7, 10, 0]]}, {"kind": "Number", "why": "The 8 at row 8, column 10 needs every remaining cell around it, so they all stay.", "clue": [7, 9], "new": [[8, 9, 1]]}, {"kind": "Arrow", "why": "The arrow at row 10, column 10 points left/up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [9, 9], "new": [[9, 8, 1]]}, {"kind": "What if", "why": "Suppose row 11, column 4 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [10, 3], "new": [[10, 3, 0]]}, {"kind": "Arrow", "why": "The arrow at row 12, column 4 points down/left/right/up. The nearest box cell can only be at distance 2, and that settles these cells.", "clue": [11, 3], "new": [[12, 3, 0], [11, 2, 0], [11, 4, 0]]}, {"kind": "What if", "why": "Suppose row 11, column 2 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [10, 1], "new": [[10, 1, 1]]}, {"kind": "What if", "why": "Suppose row 11, column 8 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [10, 7], "new": [[10, 7, 0]]}, {"kind": "Number", "why": "The 7 at row 10, column 8 needs every remaining cell around it, so they all stay.", "clue": [9, 7], "new": [[10, 8, 1]]}, {"kind": "Number", "why": "The 2 at row 12, column 9 already has its 2 box cells nearby, so every other cell around it is cut.", "clue": [11, 8], "new": [[11, 9, 0], [12, 9, 0]]}, {"kind": "Arrow", "why": "The arrow at row 13, column 12 points down/left. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [12, 11], "new": [[13, 11, 1], [12, 10, 1]]}, {"kind": "What if", "why": "Suppose row 11, column 12 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [10, 11], "new": [[10, 11, 1]]}, {"kind": "What if", "why": "Suppose row 9, column 12 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [8, 11], "new": [[8, 11, 1]]}, {"kind": "Number", "why": "The 4 at row 9, column 11 already has its 4 box cells nearby, so every other cell around it is cut.", "clue": [8, 10], "new": [[9, 11, 0]]}, {"kind": "Number", "why": "The 3 at row 11, column 11 needs every remaining cell around it, so they all stay.", "clue": [10, 10], "new": [[11, 10, 1]]}, {"kind": "What if", "why": "Suppose row 11, column 14 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [10, 13], "new": [[10, 13, 0]]}, {"kind": "Arrow", "why": "The arrow at row 12, column 14 points left/up. The nearest box cell can only be at distance 3, and that settles these cells.", "clue": [11, 13], "new": [[11, 12, 0], [11, 15, 0]]}, {"kind": "Number", "why": "The 3 at row 11, column 13 needs every remaining cell around it, so they all stay.", "clue": [10, 12], "new": [[9, 12, 1]]}, {"kind": "What if", "why": "Suppose row 11, column 16 were kept: following the rules leads to a contradiction. So it is cut.", "clue": [10, 15], "new": [[10, 15, 0]]}, {"kind": "What if", "why": "Suppose row 13, column 1 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [12, 0], "new": [[12, 0, 1]]}, {"kind": "Arrow", "why": "The arrow at row 14, column 1 points down/right/up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [13, 0], "new": [[14, 0, 1], [13, 1, 1]]}, {"kind": "What if", "why": "Suppose row 13, column 2 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [12, 1], "new": [[12, 1, 1]]}, {"kind": "What if", "why": "Suppose row 13, column 3 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [12, 2], "new": [[12, 2, 1]]}, {"kind": "What if", "why": "Suppose row 13, column 5 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [12, 4], "new": [[12, 4, 1]]}, {"kind": "What if", "why": "Suppose row 13, column 6 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [12, 5], "new": [[12, 5, 1]]}, {"kind": "What if", "why": "Suppose row 13, column 7 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [12, 6], "new": [[12, 6, 1]]}, {"kind": "What if", "why": "Suppose row 14, column 3 were cut: following the rules leads to a contradiction. So it is kept.", "clue": [13, 2], "new": [[13, 2, 1]]}, {"kind": "Arrow", "why": "The arrow at row 15, column 3 points left/right/up. The nearest box cell can only be at distance 1, and that settles these cells.", "clue": [14, 2], "new": [[14, 1, 1], [14, 3, 1]]}, {"kind": "Number", "why": "The 3 at row 16, column 1 already has its 3 box cells nearby, so every other cell around it is cut.", "clue": [15, 0], "new": [[15, 1, 0]]}, {"kind": "Number", "why": "The 2 at row 16, column 4 already has its 2 box cells nearby, so every other cell around it is cut.", "clue": [15, 3], "new": [[14, 4, 0], [15, 4, 0]]}, {"kind": "Arrow", "why": "The arrow at row 15, column 6 points left/up. The nearest box cell can only be at distance 2, and that settles these cells.", "clue": [14, 5], "new": [[13, 5, 0], [14, 7, 0]]}, {"kind": "Arrow", "why": "The arrow at row 16, column 7 points left/up. The nearest box cell can only be at distance 3, and that settles these cells.", "clue": [15, 6], "new": [[13, 6, 0], [15, 9, 0]]}, {"kind": "Arrow", "why": "The arrow at row 16, column 9 points right. The nearest box cell can only be at distance 2 or 3, and that settles these cells.", "clue": [15, 8], "new": [[13, 8, 0]]}, {"kind": "Number", "why": "The 6 at row 14, column 4 needs every remaining cell around it, so they all stay.", "clue": [13, 3], "new": [[13, 4, 1]]}, {"kind": "Folding", "why": "Numbers and arrows cannot settle the last 21 cells. Only one choice folds into a box with the grey cells in place; the solver found it.", "clue": null, "new": [[1, 6, 1], [2, 7, 0], [5, 0, 0], [6, 2, 1], [6, 15, 1], [9, 0, 0], [9, 2, 1], [9, 4, 1], [10, 0, 0], [10, 2, 1], [11, 0, 1], [11, 6, 1], [13, 9, 0], [13, 12, 0], [14, 9, 0], [14, 10, 1], [14, 11, 1], [14, 12, 1], [15, 10, 0], [15, 12, 0], [15, 13, 0]]}], "face": {"12,4": 2, "4,9": 3, "5,1": 0, "5,10": 3, "8,9": 3, "9,8": 5, "11,5": 5, "6,2": 0, "7,1": 0, "6,11": 3, "3,6": 4, "8,2": 0, "9,1": 2, "8,11": 3, "13,1": 1, "1,8": 4, "13,10": 2, "7,3": 0, "6,13": 1, "5,5": 0, "9,3": 2, "11,0": 2, "5,14": 1, "9,12": 5, "0,9": 3, "13,3": 1, "15,0": 1, "7,5": 0, "3,1": 4, "14,1": 1, "3,10": 4, "14,10": 2, "9,5": 5, "1,12": 3, "15,11": 2, "7,7": 0, "12,6": 5, "3,3": 4, "14,3": 1, "14,12": 2, "5,9": 3, "4,11": 3, "9,7": 5, "10,8": 5, "6,1": 0, "7,9": 3, "3,5": 4, "4,4": 2, "5,11": 3, "4,13": 1, "10,1": 2, "8,13": 1, "10,10": 5, "1,7": 4, "2,6": 4, "7,2": 0, "12,1": 2, "6,15": 1, "12,10": 5, "3,7": 4, "4,6": 0, "9,2": 2, "5,13": 1, "8,6": 0, "13,2": 1, "8,15": 1, "10,12": 5, "13,11": 2, "0,11": 3, "6,8": 0, "3,0": 1, "14,0": 1, "3,9": 4, "4,8": 0, "8,8": 0, "13,4": 1, "2,1": 4, "2,10": 4, "6,10": 3, "12,5": 5, "3,2": 4, "14,11": 2, "4,10": 3, "8,10": 3, "11,6": 5, "2,12": 3, "4,3": 2, "8,12": 3, "1,6": 4, "0,8": 4, "11,8": 5, "12,0": 2, "6,14": 1, "7,13": 1, "4,5": 0, "8,5": 0, "10,2": 2, "9,4": 2, "11,1": 2, "8,14": 1, "10,11": 5, "0,10": 3, "11,10": 5, "12,2": 2, "4,7": 0, "8,7": 0, "1,1": 4, "9,6": 5, "0,12": 3, "15,3": 1, "6,9": 3, "7,8": 0}, "dims": [4, 4, 5], "sums": [31, 16, 16, 30, 2, 15], "product": 7142400, "unique": true};
+const S = 40, COLORS = ['#ffc9c9', '#ffe066', '#b2f2bb', '#a5d8ff', '#d0bfff', '#ffd8a8'];
+const key = (r, c) => r + ',' + c;
+const numbers = new Map(D.numbers.map(([r, c, v]) => [key(r, c), v]));
+const grey = new Map(D.grey.map(([r, c, k]) => [key(r, c), k]));
+const arrows = new Map(D.arrows.map(([r, c, d]) => [key(r, c), d]));
+const svg = document.getElementById('grid'), slider = document.getElementById('slider');
+slider.max = D.steps.length - 1;
+let step = 0, timer = null;
+
+function el(tag, attrs, text) {
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  svg.appendChild(e);
+}
+
+function drawGrid() {
+  const state = new Map();
+  for (let i = 0; i <= step; i++) for (const [r, c, v] of D.steps[i].new) state.set(key(r, c), v);
+  const now = D.steps[step];
+  svg.replaceChildren();
+  for (let r = 0; r < D.n; r++) for (let c = 0; c < D.n; c++) {
+    const k = key(r, c), v = state.get(k), x = c * S, y = r * S, mx = x + S / 2, my = y + S / 2;
+    el('rect', { x, y, width: S, height: S, fill: v === 1 ? '#bfe3b4' : v === 0 ? '#57534e' : '#fff', stroke: '#999' });
+    const ink = v === 0 ? '#fff' : '#000';
+    if (grey.get(k) === 'circle') el('circle', { cx: mx, cy: my, r: 14, fill: '#bbb' });
+    if (grey.get(k) === 'square') el('rect', { x: mx - 14, y: my - 14, width: 28, height: 28, fill: '#bbb' });
+    if (numbers.has(k)) el('text', { x: mx, y: my + 7, 'text-anchor': 'middle', 'font-size': 20, fill: '#000' }, numbers.get(k));
+    for (const way of arrows.get(k) || '') {
+      const [dx, dy] = { U: [0, -1], D: [0, 1], L: [-1, 0], R: [1, 0] }[way];
+      const tx = mx + dx * 16, ty = my + dy * 16;
+      el('line', { x1: mx, y1: my, x2: tx - dx * 5, y2: ty - dy * 5, stroke: ink, 'stroke-width': 2.5 });
+      el('polygon', { points: `${tx},${ty} ${tx - dx * 7 + dy * 4},${ty - dy * 7 + dx * 4} ${tx - dx * 7 - dy * 4},${ty - dy * 7 - dx * 4}`, fill: ink });
+    }
+  }
+  const outline = (r, c, color) => el('rect', { x: c * S + 2, y: r * S + 2, width: S - 4, height: S - 4, fill: 'none', stroke: color, 'stroke-width': 3 });
+  if (step) for (const [r, c] of now.new) outline(r, c, '#e8590c');
+  if (now.clue) outline(now.clue[0], now.clue[1], '#1c7ed6');
+  document.getElementById('title').textContent = `Step ${step} of ${D.steps.length - 1}: ${now.kind}`;
+  document.getElementById('why').textContent = now.why;
+  const kept = [...state.values()].filter(v => v === 1).length;
+  document.getElementById('count').textContent = `${kept} staying, ${state.size - kept} cut, ${D.n * D.n - state.size} undecided`;
+  slider.value = step;
+}
+const go = i => { step = Math.max(0, Math.min(D.steps.length - 1, i)); drawGrid(); };
+document.getElementById('prev').onclick = () => go(step - 1);
+document.getElementById('next').onclick = () => go(step + 1);
+slider.oninput = () => go(+slider.value);
+document.getElementById('play').onclick = e => {
+  if (timer) { clearInterval(timer); timer = null; e.target.textContent = 'Play'; return; }
+  e.target.textContent = 'Pause';
+  timer = setInterval(() => step < D.steps.length - 1 ? go(step + 1) : e.target.click(), 700);
+};
+document.addEventListener('keydown', e => {
+  if (e.target.type === 'range') return;
+  if (e.key === 'ArrowRight') go(step + 1);
+  if (e.key === 'ArrowLeft') go(step - 1);
+});
+
+// Folding: a spanning tree of the kept cells; each tree edge that changes face is a 90° hinge.
+const cells = Object.keys(D.face).map(k => k.split(',').map(Number));
+const kept = new Set(Object.keys(D.face));
+const parent = new Map([[key(...cells[0]), null]]);
+const queue = [cells[0]];
+const WAYS = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+while (queue.length) {
+  const [r, c] = queue.shift();
+  for (const [dr, dc] of WAYS) {
+    const k = key(r + dr, c + dc);
+    if (kept.has(k) && !parent.has(k)) { parent.set(k, { r, c, dr, dc }); queue.push([r + dr, c + dc]); }
+  }
+}
+function place(point, k, angle) {
+  let [x, y, z] = point;
+  for (let e = parent.get(k); e; k = key(e.r, e.c), e = parent.get(k)) {
+    if (D.face[k] === D.face[key(e.r, e.c)]) continue;
+    const hx = e.c + 0.5 + e.dc / 2, hy = e.r + 0.5 + e.dr / 2;
+    const s = (x - hx) * e.dc + (y - hy) * e.dr;
+    const s2 = s * Math.cos(angle) + z * Math.sin(angle);
+    z = -s * Math.sin(angle) + z * Math.cos(angle);
+    x += (s2 - s) * e.dc;
+    y += (s2 - s) * e.dr;
+  }
+  return [x, y, z];
+}
+const canvas = document.getElementById('box'), ctx = canvas.getContext('2d'), fold = document.getElementById('fold');
+let yaw = 0, pitch = 0;
+function drawBox() {
+  const t = fold.value / 100, angle = t * Math.PI / 2;
+  const quads = cells.map(([r, c]) => {
+    const k = key(r, c);
+    return { k, pts: [[c, r], [c + 1, r], [c + 1, r + 1], [c, r + 1], [c + .5, r + .5]].map(([x, y]) => place([x, y, 0], k, angle)) };
+  });
+  const all = quads.flatMap(q => q.pts);
+  const mid = [0, 1, 2].map(i => (Math.min(...all.map(p => p[i])) + Math.max(...all.map(p => p[i]))) / 2);
+  const scale = 30 + 22 * t;
+  const view = p => {
+    let [x, y, z] = p.map((v, i) => v - mid[i]);
+    [x, z] = [x * Math.cos(yaw) + z * Math.sin(yaw), -x * Math.sin(yaw) + z * Math.cos(yaw)];
+    [y, z] = [y * Math.cos(pitch) - z * Math.sin(pitch), y * Math.sin(pitch) + z * Math.cos(pitch)];
+    return [canvas.width / 2 + x * scale, canvas.height / 2 + y * scale, z];
+  };
+  for (const q of quads) q.v = q.pts.map(view);
+  quads.sort((a, b) => a.v[4][2] - b.v[4][2]);
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (const q of quads) {
+    ctx.beginPath();
+    q.v.slice(0, 4).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    ctx.fillStyle = COLORS[D.face[q.k]];
+    ctx.fill();
+    const [a, b, , d] = q.v, e = [0, 1, 2].map(i => (b[i] - a[i]) / (i < 2 ? scale : 1)), f = [0, 1, 2].map(i => (d[i] - a[i]) / (i < 2 ? scale : 1));
+    const nx = e[1] * f[2] - e[2] * f[1], ny = e[2] * f[0] - e[0] * f[2], nz = e[0] * f[1] - e[1] * f[0];
+    const light = Math.abs(-0.3 * nx - 0.6 * ny + 0.74 * nz) / Math.hypot(nx, ny, nz);
+    ctx.fillStyle = `rgba(0,0,0,${0.35 * (1 - light)})`;
+    ctx.fill();
+    ctx.stroke();
+    const [x, y] = q.v[4];
+    ctx.fillStyle = '#666';
+    ctx.strokeStyle = '#333';
+    if (grey.get(q.k) === 'circle') { ctx.beginPath(); ctx.arc(x, y, scale * .32, 0, 7); ctx.fillStyle = '#999'; ctx.fill(); }
+    if (grey.get(q.k) === 'square') { ctx.fillStyle = '#999'; ctx.fillRect(x - scale * .3, y - scale * .3, scale * .6, scale * .6); }
+    if (numbers.has(q.k)) {
+      ctx.fillStyle = '#000';
+      ctx.font = `${scale * .5}px system-ui`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(numbers.get(q.k), x, y);
+    }
+  }
+}
+function turnWithFold() { yaw = 0.6 * fold.value / 100; pitch = -0.6 * fold.value / 100; drawBox(); }
+fold.oninput = turnWithFold;
+let anim = null, dir = 1;
+document.getElementById('auto').onclick = () => {
+  clearInterval(anim);
+  dir = +fold.value >= 100 ? -1 : +fold.value <= 0 ? 1 : -dir;
+  anim = setInterval(() => {
+    fold.value = +fold.value + dir;
+    turnWithFold();
+    if (+fold.value <= 0 || +fold.value >= 100) clearInterval(anim);
+  }, 30);
+};
+let last = null;
+canvas.onpointerdown = e => { last = [e.clientX, e.clientY]; canvas.setPointerCapture(e.pointerId); };
+canvas.onpointerup = () => last = null;
+canvas.onpointermove = e => {
+  if (!last) return;
+  yaw += (e.clientX - last[0]) * .01;
+  pitch -= (e.clientY - last[1]) * .01;
+  last = [e.clientX, e.clientY];
+  drawBox();
+};
+document.getElementById('result').textContent =
+  `Box ${D.dims.join(' × ')}. Face sums: ${D.sums.join(', ')}. Product: ${D.product.toLocaleString()}.` +
+  (D.unique ? '' : ' Warning: more than one solution was found.');
+go(0);
+drawBox();
+</script>
