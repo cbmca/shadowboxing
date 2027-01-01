@@ -12,7 +12,7 @@ A fan project, not affiliated with Jane Street. **Contains the solution.**
 
 [![Watch the 5-minute explainer](video/poster.png)](video/shadowboxing_v2_preview.mp4)
 
-▶ [Watch the explainer](video/shadowboxing_v2_preview.mp4) (5:16). The narration is AI-generated.
+▶ [Watch the explainer](video/shadowboxing_v2_preview.mp4) (5:16). The narration is AI-generated. Puzzle photo: Jane Street.
 
 ## How it was made
 
