@@ -13,9 +13,9 @@ A fan project, not affiliated with Jane Street. **Contains the solution.**
 
 ## The video
 
-[[![Watch the 5-minute explainer](video/title-card.png)](https://cbmca.github.io/portfolio/assets/shadowboxing/explainer.mp4)](https://github.com/user-attachments/assets/5be277a0-d0c4-4a02-a648-efa1ffe327e0)
+https://github.com/user-attachments/assets/5be277a0-d0c4-4a02-a648-efa1ffe327e0
 
-The narration is AI-generated. Puzzle photo: Jane Street.
+5:16. The narration is AI-generated. Puzzle photo: Jane Street.
 
 ## How it was made
 
