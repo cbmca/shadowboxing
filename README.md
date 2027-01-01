@@ -10,9 +10,9 @@ A fan project, not affiliated with Jane Street. **Contains the solution.**
 
 ## The video
 
-[![Watch the 5-minute explainer](video/poster.png)](video/shadowboxing_v2_preview.mp4)
+[![Watch the 5-minute explainer](video/title-card.png)](https://cbmca.github.io/portfolio/assets/shadowboxing/explainer.mp4)
 
-▶ [Watch the explainer](video/shadowboxing_v2_preview.mp4) (5:16). The narration is AI-generated. Puzzle photo: Jane Street.
+▶ [Watch the explainer](https://cbmca.github.io/portfolio/assets/shadowboxing/explainer.mp4) (5:16). The narration is AI-generated. Puzzle photo: Jane Street.
 
 ## How it was made
 
